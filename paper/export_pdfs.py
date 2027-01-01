@@ -23,6 +23,7 @@ TARGETS = [
     ("13_scaling_swap_vs_multistart.svg", "fig_scaling.pdf"),
     ("14_mujoco_contact_arm.svg", "fig_mujoco.pdf"),
     ("15_mujoco_mc_conformal.svg", "fig_mujoco_mc.pdf"),
+    ("16_2dof_mujoco_elbow.svg", "fig_2dof.pdf"),
 ]
 
 BROWSER_PATHS = [

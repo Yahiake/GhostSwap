@@ -1,6 +1,6 @@
 # Status (2027-01-01)
 
-GhostSwap (`https://github.com/Yahiake/GhostSwap`) contains experiments `01` through `13`, `17/17` passing unit tests, a 13-paper full-text ML PDF audit, and a 6-lineage control-theory/identifiability comparison, 16 validated SVG figures, and a locally compiled LaTeX workshop draft ([`paper/main.pdf`](../paper/main.pdf)).
+GhostSwap (`https://github.com/Yahiake/GhostSwap`) contains experiments `01` through `14`, `17/17` passing unit tests, a 13-paper full-text ML PDF audit, a 6-lineage control-theory/identifiability comparison, 17 validated SVG figures, and a compiled 5-page workshop body + references + appendix ([`paper/main.pdf`](../paper/main.pdf), 8 pages total).
 
 ## Completed milestones
 
@@ -17,6 +17,7 @@ GhostSwap (`https://github.com/Yahiake/GhostSwap`) contains experiments `01` thr
 - `11_scaling_swap_vs_multistart.py` — `O(n)` Swap-and-Polish holds `R = P = 1.00` across `n = 2..5` (`n! = 2..120`), beating equal-budget multi-start (`R = 0.70-0.90`) at every `n` and `5x`-budget `ms(25)` at `n = 5` (`R = 0.96`).
 - `12_mujoco_contact_arm.py` — real MuJoCo 4.2 flexible-joint arm with rigid-body bumper collisions (10 seeds/regime) vs 5-member GRU residual ensemble and `ms9`. Free-space: `1.27e-8 rad` alias, GRU CP `87.4% -> 25.8%`, `CRPS 0.485` vs GhostSwap `0.0784` (`R = P = 1.00`, motor encoder `0.0098 rad`). Exposes two contact limits: linear FD `sensU` width inflation (`0.957 rad`) and nonsmooth contact minima (`R = 0.60`).
 - `13_mujoco_mc_conformal_and_global.py` — fixes both MuJoCo `12` limits on identical seeds: 24-particle Monte Carlo propagation (`mc_confU`) cuts free-space width `11.6x` (`0.955 -> 0.082 rad`, `87.9% +/- 5.6%` coverage, Score `0.969 -> 0.111` vs plain `0.143`); derivative-free LHS-32 coarse screen + polish boosts contact-rich recall `0.60 -> 0.80` (`P = 0.75`, CRPS `0.0891 -> 0.0632`, Gap `0.1325 -> 0.1040 rad`).
+- `14_weak_prior_2dof_mujoco.py` — real 2-DOF articulated MuJoCo manipulator (`elbow-down` vs `elbow-up`, hidden encoders, EE only, 10 seeds). Pre-swap closed-loop PD agrees to `0.00078 m` (`3.06 rad` hidden elbow diff) and diverges `0.647 m` (max `1.316 m`) post-swap. GRU CP drops `81.2% -> 24.4%` (`CRPS 0.252`); `fitD` exposes closed-loop damping masking (`R = 0.30`); `specD` IK elbow-flip hits `R = P = 1.00`, `CRPS = 0.0962` (oracle `0.0961`), elbow encoder RMSE `0.0000 m`.
 
 ## Open directions
 

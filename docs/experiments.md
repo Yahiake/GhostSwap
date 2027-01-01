@@ -200,3 +200,19 @@ All reported results are reproducible from `experiments/` and saved as JSON in `
 | With contact (1 mode) | 1.30 | **0.80 / 0.75** | **0.1040** | **0.0632** (0.0045) | 83.5% (0.330, 0.668) | 85.5% (0.326, 0.625) | 83.5% +/- 8.8% (0.328, 0.664) |
 
 - **Takeaways:** On free-space runs whose post-swap rollout hits a bumper, `mc_confU` cuts width `11.6x` vs linear FD (`0.955 -> 0.082 rad`) and wins Winkler score over both `plainU` (`-22%`) and `linU` (`-89%`). On contact-rich training, `coarse_polish` raises recall `0.60 -> 0.80` (`P: 0.60 -> 0.75`, `CRPS: 0.0891 -> 0.0632`, `Gap: 0.1325 -> 0.1040 rad`).
+
+## 14 — Articulated 2-DOF MuJoCo manipulator: elbow-branch ambiguity (`experiments/14_weak_prior_2dof_mujoco.py`)
+
+**Output:** `results/14_weak_prior_2dof_mujoco.json`  
+**Figure:** `results/figures/16_2dof_mujoco_elbow.svg`
+
+- Real 2-link planar MuJoCo 4.2 arm (`l1 = l2 = 0.5 m`, `m1 = 0.8 kg`, `m2 = 0.6 kg`, full Coriolis/centrifugal coupling, hidden joint encoders, noisy end-effector `(x_ee, y_ee)` only, `noise = 0.015 m`, 10 seeds).
+- Physics check: under closed-loop task-space PD (`kp = 120, kd = 14`), `elbow-down` and `elbow-up` agree to **`0.00078 m` RMSE** (~19x below noise, `3.06 rad` hidden elbow difference), yet diverge by **`0.647 m` RMSE (max `1.316 m`, 827x jump)** after an open-loop joint torque step (`[0.5, -0.6] N*m`).
+
+| Method (10 seeds) | Kept | GRU CP Pre -> Post | CRPS (oracle) | R / P | Gap / Enc RMSE |
+|---|---:|---:|---:|---:|---:|
+| Black-box 5-member GRU (0 physics prior) | — | 81.2% -> **24.4%** | 0.252 (0.0961) | — | — |
+| GhostSwap `fitD` (unknown damping, closed-loop masked) | 2.00 | — | 0.1581 +/- 0.0291 (0.0961) | 0.30 / 0.30 | 0.2123 m / 0.1820 m |
+| GhostSwap `specD` (known damping, IK elbow-flip) | 2.00 | — | **0.0962** (0.0961) | **1.00 / 1.00** | **0.0000 m / 0.0000 m** |
+
+- **Honest control finding:** high-gain closed-loop PD masks unknown joint damping (`d_2` rails to `0.03`), explaining why `fitD` drops to `R = 0.30` (`confU = 38.9% +/- 8.7%`) while `specD` hits `1.00/1.00` on 10/10 seeds.

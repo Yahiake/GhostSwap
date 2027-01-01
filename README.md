@@ -53,6 +53,7 @@ All benchmarks use disjoint train / validation-calibration / test splits and rep
 | `12_mujoco_contact_arm.py` | MuJoCo 4.2 bumper contact (10 seeds) | 0.0891 *(0.0045)* | 76.4% *(plain)* / 81.7% *(sens)* | 0.60 / 0.60 | 0.1325 |
 | `13_mujoco_mc_conformal_and_global.py` | MuJoCo 4.2 free-space + `mc_confU` | 0.0780 *(0.0751)* | **87.9%** *(w=0.082, S=0.111)* | 1.00 / 1.00 | 0.0228 |
 | `13_mujoco_mc_conformal_and_global.py` | MuJoCo 4.2 contact + LHS-32 polish | **0.0632** *(0.0045)* | 83.5% *(w=0.328, S=0.664)* | **0.80 / 0.75** | **0.1040** |
+| `14_weak_prior_2dof_mujoco.py` | 2-DOF MuJoCo `specD` elbow-flip (10 seeds) | **0.0962** *(0.0961)* | — | **1.00 / 1.00** | **0.0000** |
 
 Key baselines and negative results on the same splits:
 
@@ -64,6 +65,7 @@ Key baselines and negative results on the same splits:
 - **`O(n)` vs. random multi-start scaling (`11`, `n = 2..5`, 5 seeds each):** GhostSwap achieves `R = P = 1.00` at every `n` (`n! = 2..120` permutations), beating equal-budget random multi-start (`R = 0.70-0.90`) at every `n` and beating `5x`-budget `ms(25)` at `n = 5` (`R = 0.96`, CRPS `0.0346` vs. `0.0339`).
 - **MuJoCo 4.2 contact-rich arm (`12`, 10 seeds/regime):** Free-space operation keeps both inertia assignments aliased (`1.27e-8 rad`); a 5-member GRU world-model ensemble drops from `87.4%` to `25.8%` split conformal coverage (`CRPS = 0.485`), while GhostSwap hits `R = P = 1.00` (`CRPS = 0.0784` vs. oracle `0.0751`) and a noisy motor-side encoder yields `0.0098 rad` RMSE. Rigid-body bumper collisions break symmetry (`0.107 rad`), collapsing 9/10 seeds to 1 unique mode, while exposing two real contact limits: finite-difference sensitivity-band inflation (`0.957 rad`) and nonsmooth contact-timing minima (`R = 0.60` for both GhostSwap and `ms9`).
 - **MuJoCo 4.2 MC conformal & coarse-to-fine fix (`13`, same 10 seeds/regime):** Rolling 24 pre-swap Gauss-Newton particles through MuJoCo (`mc_confU`) eliminates linear FD spikes at bumper contact — cutting free-space width `11.6x` (`0.955 -> 0.082 rad`) while hitting `87.9%` coverage and beating both `plainU` (`S = 0.143 -> 0.111`) and `linU` (`0.969 -> 0.111`). Derivative-free LHS-32 screening + polish raises contact-rich recall `0.60 -> 0.80` (`CRPS = 0.0891 -> 0.0632`, `Gap = 0.1325 -> 0.1040 rad`).
+- **2-DOF articulated MuJoCo manipulator (`14`, 10 seeds):** Under closed-loop task-space PD (hidden encoders, EE only), `elbow-down` and `elbow-up` agree to `0.00078 m` (`3.06 rad` hidden elbow diff) yet diverge by `0.647 m` (max `1.316 m`) after a joint torque step. GRU split conformal drops `81.2% -> 24.4%` (`CRPS = 0.252`); estimating unknown damping under high-gain PD (`fitD`) exposes closed-loop masking (`R = 0.30`); with known damping spec (`specD`), IK elbow-flip hits `R = P = 1.00` (`CRPS = 0.0962` vs. oracle `0.0961`, 1 elbow encoder RMSE `0.0000 m`).
 - **Active single-sensor placement (`06`):** One noisy sensor (`SD = 0.30`, 200 trials) placed on the output of the replaced stage (`q0`) reduces post-swap MAP RMSE to `0.0000` (100% accuracy), compared to `0.0813` (`q1`), `0.1165` (`q2`), and `0.0996` (no sensor).
 
 ![Swap-and-Polish post-swap trajectories](results/figures/06_swap_polish_trajectories.svg)
@@ -79,6 +81,8 @@ Key baselines and negative results on the same splits:
 ![MuJoCo 4.2 contact-rich flexible-joint arm](results/figures/14_mujoco_contact_arm.svg)
 
 ![MuJoCo 4.2 contact-aware MC conformal vs linear FD](results/figures/15_mujoco_mc_conformal.svg)
+
+![2-DOF MuJoCo arm elbow-down vs elbow-up ambiguity](results/figures/16_2dof_mujoco_elbow.svg)
 
 ![Active single-sensor placement on a 4-stage cascade](results/figures/08_active_sensor_voi.svg)
 
@@ -101,7 +105,7 @@ Scripts write JSON outputs to `results/` and dependency-free SVG charts to `resu
 ## Repository layout
 
 - `src/ghostswap/` — cascades, sys-ID, baselines, Lagrangian solver, parsimonious stages, metrics.
-- `experiments/` — numbered scripts `01` through `13` from classical sys-ID to MuJoCo contact-rich robotics (`12`–`13` require optional `pip install mujoco`).
+- `experiments/` — numbered scripts `01` through `14` from classical sys-ID to MuJoCo contact-rich and 2-DOF articulated robotics (`12`–`14` require optional `pip install mujoco`).
 - `tests/` — 17 unit tests covering equivalence checks, metrics, filters, Lagrangian bounds, time-varying union bands, and `Swap-and-Polish`.
 - `results/` — JSON logs and SVG figures.
 - `notebooks/walkthrough.ipynb` — interactive walkthrough.
