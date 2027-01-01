@@ -1,0 +1,354 @@
+{
+  "benchmark": "GhostSwap v0.9 (Module-Swap-and-Polish + pre-swap eps-filter)",
+  "linear_ambiguous": {
+    "phi": "linear",
+    "amp": 1.0,
+    "ambiguous": true,
+    "n_seeds": 5,
+    "mean": {
+      "n_kept": 1.8,
+      "base_val_rmse": 0.01146268508199664,
+      "swapped_val_rmse": 0.009981123535507291,
+      "crps": 0.14732255167089692,
+      "oracle_crps": 0.12328569725108048,
+      "central_cov90": 0.7081967213114753,
+      "central_width90": 0.40866066702008474,
+      "union_cov90": 0.721311475409836,
+      "union_width90": 0.05815579306094558,
+      "oracle_union_cov90": 0.9163934426229507,
+      "oracle_union_width90": 0.06453234126087795,
+      "recall": 0.9,
+      "precision": 1.0,
+      "max_gap": 0.12468523273631309,
+      "single_sensor_post_rmse": 0.0008229682818924105
+    },
+    "runs": [
+      {
+        "seed": 0,
+        "n_kept": 1,
+        "base_val_rmse": 0.016527142407693998,
+        "swapped_val_rmse": 0.009962802300501256,
+        "crps": 0.23181024697557295,
+        "oracle_crps": 0.11810124557409202,
+        "central_cov90": 0.45081967213114754,
+        "central_width90": 0.031182281833060283,
+        "union_cov90": 0.45901639344262296,
+        "union_width90": 0.03289707253902942,
+        "oracle_union_cov90": 0.9016393442622951,
+        "oracle_union_width90": 0.06439404341384308,
+        "recall": 0.5,
+        "precision": 1.0,
+        "max_gap": 0.5670698240638058,
+        "learned_poles_kept": [
+          [
+            0.19931477308273315,
+            0.879591166973114
+          ]
+        ],
+        "single_sensor_post_rmse": 0.0004538783886828322
+      },
+      {
+        "seed": 1,
+        "n_kept": 2,
+        "base_val_rmse": 0.010040814446896746,
+        "swapped_val_rmse": 0.010033897882956434,
+        "crps": 0.12788253764081847,
+        "oracle_crps": 0.12778630513616246,
+        "central_cov90": 0.9098360655737705,
+        "central_width90": 0.5239748654330806,
+        "union_cov90": 0.9016393442622951,
+        "union_width90": 0.06453723844161373,
+        "oracle_union_cov90": 0.9180327868852458,
+        "oracle_union_width90": 0.0644542379439672,
+        "recall": 1.0,
+        "precision": 1.0,
+        "max_gap": 0.002944515142517059,
+        "learned_poles_kept": [
+          [
+            0.20219500362873077,
+            0.8797008991241455
+          ],
+          [
+            0.8799088001251221,
+            0.20100001990795135
+          ]
+        ],
+        "single_sensor_post_rmse": 0.0011635037585889466
+      },
+      {
+        "seed": 2,
+        "n_kept": 2,
+        "base_val_rmse": 0.010234648172462096,
+        "swapped_val_rmse": 0.009935294522962981,
+        "crps": 0.12798451078078388,
+        "oracle_crps": 0.12458220826470859,
+        "central_cov90": 0.6639344262295082,
+        "central_width90": 0.49762579236990895,
+        "union_cov90": 0.6639344262295082,
+        "union_width90": 0.06486543134645928,
+        "oracle_union_cov90": 0.9262295081967213,
+        "oracle_union_width90": 0.06498176963803981,
+        "recall": 1.0,
+        "precision": 1.0,
+        "max_gap": 0.02506469888318649,
+        "learned_poles_kept": [
+          [
+            0.8777639865875244,
+            0.22205676138401031
+          ],
+          [
+            0.20172227919101715,
+            0.879818856716156
+          ]
+        ],
+        "single_sensor_post_rmse": 0.0009501003115887402
+      },
+      {
+        "seed": 3,
+        "n_kept": 2,
+        "base_val_rmse": 0.010669595598575365,
+        "swapped_val_rmse": 0.010132858467912762,
+        "crps": 0.10772571970581726,
+        "oracle_crps": 0.10481731761242509,
+        "central_cov90": 0.6639344262295082,
+        "central_width90": 0.41421347883274084,
+        "union_cov90": 0.6721311475409836,
+        "union_width90": 0.06419752995214098,
+        "oracle_union_cov90": 0.9262295081967213,
+        "oracle_union_width90": 0.06456600420861695,
+        "recall": 1.0,
+        "precision": 1.0,
+        "max_gap": 0.02500153137499016,
+        "learned_poles_kept": [
+          [
+            0.8778634667396545,
+            0.2281307876110077
+          ],
+          [
+            0.19905483722686768,
+            0.8804121017456055
+          ]
+        ],
+        "single_sensor_post_rmse": 0.001265718163749726
+      },
+      {
+        "seed": 4,
+        "n_kept": 2,
+        "base_val_rmse": 0.009841224784355,
+        "swapped_val_rmse": 0.009840764503203026,
+        "crps": 0.1412097432514921,
+        "oracle_crps": 0.1411414096680143,
+        "central_cov90": 0.8524590163934426,
+        "central_width90": 0.5763069166316331,
+        "union_cov90": 0.9098360655737705,
+        "union_width90": 0.06428169302548448,
+        "oracle_union_cov90": 0.9098360655737705,
+        "oracle_union_width90": 0.06426565109992267,
+        "recall": 1.0,
+        "precision": 1.0,
+        "max_gap": 0.0033455942170659563,
+        "learned_poles_kept": [
+          [
+            0.8802269101142883,
+            0.2008381187915802
+          ],
+          [
+            0.20076031982898712,
+            0.8802503347396851
+          ]
+        ],
+        "single_sensor_post_rmse": 0.00028164078685180745
+      }
+    ]
+  },
+  "tanh_identifiable": {
+    "phi": "tanh",
+    "amp": 2.0,
+    "ambiguous": false,
+    "n_seeds": 3,
+    "mean": {
+      "n_kept": 1.3333333333333333,
+      "base_val_rmse": 0.058489883854915346,
+      "swapped_val_rmse": 0.030866198037947934,
+      "crps": 0.049870222266946936,
+      "oracle_crps": 0.005692613121006996,
+      "central_cov90": 0.4863387978142077,
+      "central_width90": 0.14628056391668395,
+      "union_cov90": 0.3770491803278688,
+      "union_width90": 0.04378090819910461,
+      "oracle_union_cov90": 0.9125683060109289,
+      "oracle_union_width90": 0.03289707253902943,
+      "recall": 1.0,
+      "precision": 0.8333333333333334,
+      "max_gap": 0.03647256682064854
+    },
+    "runs": [
+      {
+        "seed": 0,
+        "n_kept": 1,
+        "base_val_rmse": 0.08000886681952099,
+        "swapped_val_rmse": 0.02727571773835318,
+        "crps": 0.016119458053834437,
+        "oracle_crps": 0.005870458154003675,
+        "central_cov90": 0.4262295081967213,
+        "central_width90": 0.03142797394145273,
+        "union_cov90": 0.45901639344262296,
+        "union_width90": 0.03289707253902942,
+        "oracle_union_cov90": 0.8852459016393442,
+        "oracle_union_width90": 0.032897072539029425,
+        "recall": 1.0,
+        "precision": 1.0,
+        "max_gap": 0.025848546003434846,
+        "learned_poles_kept": [
+          [
+            0.19563856720924377,
+            0.8966912627220154
+          ]
+        ]
+      },
+      {
+        "seed": 1,
+        "n_kept": 2,
+        "base_val_rmse": 0.04375136477828498,
+        "swapped_val_rmse": 0.038973768901010876,
+        "crps": 0.09006461715726227,
+        "oracle_crps": 0.006365460434560869,
+        "central_cov90": 0.819672131147541,
+        "central_width90": 0.37599473635983427,
+        "union_cov90": 0.4262295081967213,
+        "union_width90": 0.065548579519255,
+        "oracle_union_cov90": 0.8852459016393442,
+        "oracle_union_width90": 0.03289707253902943,
+        "recall": 1.0,
+        "precision": 0.5,
+        "max_gap": 0.02723748047281125,
+        "learned_poles_kept": [
+          [
+            0.278889000415802,
+            0.901726484298706
+          ],
+          [
+            0.9009263515472412,
+            0.1590280532836914
+          ]
+        ]
+      },
+      {
+        "seed": 2,
+        "n_kept": 1,
+        "base_val_rmse": 0.051709419966940076,
+        "swapped_val_rmse": 0.02634910747447974,
+        "crps": 0.043426591589744094,
+        "oracle_crps": 0.0048419207744564464,
+        "central_cov90": 0.21311475409836064,
+        "central_width90": 0.03141898144876481,
+        "union_cov90": 0.2459016393442623,
+        "union_width90": 0.032897072539029425,
+        "oracle_union_cov90": 0.9672131147540983,
+        "oracle_union_width90": 0.032897072539029425,
+        "recall": 1.0,
+        "precision": 1.0,
+        "max_gap": 0.05633167398569953,
+        "learned_poles_kept": [
+          [
+            0.13854755461215973,
+            0.8812688589096069
+          ]
+        ]
+      }
+    ]
+  },
+  "alg_unseen_identifiable": {
+    "phi": "alg",
+    "amp": 2.0,
+    "ambiguous": false,
+    "n_seeds": 3,
+    "mean": {
+      "n_kept": 1.0,
+      "base_val_rmse": 0.06073201094890123,
+      "swapped_val_rmse": 0.04357956089691598,
+      "crps": 0.021315465933322664,
+      "oracle_crps": 0.005720624798150035,
+      "central_cov90": 0.41530054644808745,
+      "central_width90": 0.03193861419018156,
+      "union_cov90": 0.4316939890710383,
+      "union_width90": 0.032897072539029425,
+      "oracle_union_cov90": 0.8961748633879781,
+      "oracle_union_width90": 0.03289707253902943,
+      "recall": 1.0,
+      "precision": 1.0,
+      "max_gap": 0.029232358357654867
+    },
+    "runs": [
+      {
+        "seed": 0,
+        "n_kept": 1,
+        "base_val_rmse": 0.07197687280486843,
+        "swapped_val_rmse": 0.02534143272612639,
+        "crps": 0.015717675930735264,
+        "oracle_crps": 0.006557108585058481,
+        "central_cov90": 0.5409836065573771,
+        "central_width90": 0.03204080628247328,
+        "union_cov90": 0.5573770491803278,
+        "union_width90": 0.032897072539029425,
+        "oracle_union_cov90": 0.8524590163934426,
+        "oracle_union_width90": 0.03289707253902943,
+        "recall": 1.0,
+        "precision": 1.0,
+        "max_gap": 0.021819287718694704,
+        "learned_poles_kept": [
+          [
+            0.23896872997283936,
+            0.8981755971908569
+          ]
+        ]
+      },
+      {
+        "seed": 1,
+        "n_kept": 1,
+        "base_val_rmse": 0.05105985386081235,
+        "swapped_val_rmse": 0.07949557919969069,
+        "crps": 0.014296381550153798,
+        "oracle_crps": 0.00546562031580495,
+        "central_cov90": 0.47540983606557374,
+        "central_width90": 0.03119012807191014,
+        "union_cov90": 0.5081967213114754,
+        "union_width90": 0.032897072539029425,
+        "oracle_union_cov90": 0.9344262295081968,
+        "oracle_union_width90": 0.032897072539029425,
+        "recall": 1.0,
+        "precision": 1.0,
+        "max_gap": 0.02009267016997277,
+        "learned_poles_kept": [
+          [
+            0.436570405960083,
+            0.893612265586853
+          ]
+        ]
+      },
+      {
+        "seed": 2,
+        "n_kept": 1,
+        "base_val_rmse": 0.05915930618102291,
+        "swapped_val_rmse": 0.02590167076493086,
+        "crps": 0.033932340319078935,
+        "oracle_crps": 0.005139145493586673,
+        "central_cov90": 0.22950819672131148,
+        "central_width90": 0.032584908216161265,
+        "union_cov90": 0.22950819672131148,
+        "union_width90": 0.032897072539029425,
+        "oracle_union_cov90": 0.9016393442622951,
+        "oracle_union_width90": 0.032897072539029425,
+        "recall": 1.0,
+        "precision": 1.0,
+        "max_gap": 0.04578511718429713,
+        "learned_poles_kept": [
+          [
+            0.14391203224658966,
+            0.8866991996765137
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+numpy>=1.24
+torch>=2.0
+scipy>=1.10
+# Optional (for interactive notebooks & PNG plots; on NumPy 2.x use matplotlib>=3.9, scipy>=1.14):
+# matplotlib>=3.9
+# jupyter>=1.0
+# ipykernel>=6.0

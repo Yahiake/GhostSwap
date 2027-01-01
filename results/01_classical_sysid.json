@@ -1,0 +1,189 @@
+{
+  "benchmark": "MechanismLab v0.5 (non-oracle finite-data inference)",
+  "linear_swap": {
+    "noise_sd": 0.01,
+    "train_length": 2000,
+    "post_horizon": 250,
+    "carry_state": true,
+    "true_sorted_poles": [
+      0.12,
+      0.33,
+      0.58,
+      0.81
+    ],
+    "oe_estimated_poles": [
+      0.147381,
+      0.287506,
+      0.599681,
+      0.806322
+    ],
+    "oe_pole_mae": 0.023308779977415837,
+    "oe_estimated_noise_sd": 0.010005,
+    "pre_swap_val_rmse": {
+      "arx": 0.02163495999986393,
+      "mlp_ensemble": 0.08524070380316918,
+      "oe_sysid": 0.01014033612161027
+    },
+    "mlp_post_mean_member_sd": 0.029344733041894142,
+    "post_swap_avg_over_4_true_worlds": {
+      "arx_rmse": 0.19796697271334407,
+      "arx_nrmse": 0.6978432894493178,
+      "mlp_rmse": 0.2028133526050848,
+      "mlp_nrmse": 0.7135226136827498,
+      "mlp_crps": 0.14825043081683123,
+      "mlp_cov90": 0.1294820717131474,
+      "mlp_width90": 0.07122372896725913,
+      "oe_mean_rmse": 0.09369772892042771,
+      "oe_mean_nrmse": 0.31098092449299075,
+      "oe_crps": 0.04904389646794637,
+      "oe_cov90": 0.850597609561753,
+      "oe_width90": 0.246461812820701,
+      "oracle_mean_rmse": 0.09524787642586159,
+      "oracle_crps": 0.04871079234224637,
+      "oracle_cov90": 0.902390438247012,
+      "oracle_width90": 0.2522586977788192
+    },
+    "physical_validity_min_mode_distance": {
+      "arx_post": 0.16623268067951394,
+      "mlp_post_mean": 0.1724123007206543,
+      "oe_mean_trajectory": 0.010180040628957674,
+      "oracle_mean_trajectory": 0.013575852650408195,
+      "single_true_mode": 0.0
+    },
+    "per_mode": [
+      {
+        "true_stage0_pole": 0.12,
+        "arx_rmse": 0.17813837882870748,
+        "arx_nrmse": 0.7623878040361182,
+        "mlp_rmse": 0.1790057200895111,
+        "mlp_nrmse": 0.7660998081731369,
+        "mlp_crps": 0.1341934444239708,
+        "mlp_cov90": 0.13545816733067728,
+        "mlp_width90": 0.07122372896725913,
+        "oe_mean_rmse": 0.09679421164429503,
+        "oe_mean_nrmse": 0.4142550692563568,
+        "oe_crps": 0.034855899369048586,
+        "oe_cov90": 0.8804780876494024,
+        "oe_width90": 0.246461812820701,
+        "oracle_mean_rmse": 0.10043347984063739,
+        "oracle_crps": 0.03627350962955469,
+        "oracle_cov90": 0.8605577689243028,
+        "oracle_width90": 0.2522586977788192
+      },
+      {
+        "true_stage0_pole": 0.33,
+        "arx_rmse": 0.1705363018157905,
+        "arx_nrmse": 0.7134505886542397,
+        "mlp_rmse": 0.17355926209906805,
+        "mlp_nrmse": 0.7260973551820633,
+        "mlp_crps": 0.12862379203075183,
+        "mlp_cov90": 0.14741035856573706,
+        "mlp_width90": 0.07122372896725913,
+        "oe_mean_rmse": 0.07206733897980583,
+        "oe_mean_nrmse": 0.30149877105594824,
+        "oe_crps": 0.026312647614254076,
+        "oe_cov90": 0.9721115537848606,
+        "oe_width90": 0.246461812820701,
+        "oracle_mean_rmse": 0.07569673829660803,
+        "oracle_crps": 0.02634648008295717,
+        "oracle_cov90": 0.9721115537848606,
+        "oracle_width90": 0.2522586977788192
+      },
+      {
+        "true_stage0_pole": 0.58,
+        "arx_rmse": 0.1664661206517598,
+        "arx_nrmse": 0.6296761324749475,
+        "mlp_rmse": 0.17256526860098056,
+        "mlp_nrmse": 0.6527468202342421,
+        "mlp_crps": 0.12385071025294397,
+        "mlp_cov90": 0.12749003984063745,
+        "mlp_width90": 0.07122372896725913,
+        "oe_mean_rmse": 0.013634219636209574,
+        "oe_mean_nrmse": 0.05157291259163893,
+        "oe_crps": 0.026012844182652418,
+        "oe_cov90": 0.9920318725099602,
+        "oe_width90": 0.246461812820701,
+        "oracle_mean_rmse": 0.01626443218854572,
+        "oracle_crps": 0.025790240575634938,
+        "oracle_cov90": 0.9920318725099602,
+        "oracle_width90": 0.2522586977788192
+      },
+      {
+        "true_stage0_pole": 0.81,
+        "arx_rmse": 0.27672708955711856,
+        "arx_nrmse": 0.6858586326319662,
+        "mlp_rmse": 0.2861231596307795,
+        "mlp_nrmse": 0.709146471141557,
+        "mlp_crps": 0.20633377655965832,
+        "mlp_cov90": 0.10756972111553785,
+        "mlp_width90": 0.07122372896725913,
+        "oe_mean_rmse": 0.19229514542140044,
+        "oe_mean_nrmse": 0.47659694506801903,
+        "oe_crps": 0.10899419470583041,
+        "oe_cov90": 0.5577689243027888,
+        "oe_width90": 0.246461812820701,
+        "oracle_mean_rmse": 0.18859685537765522,
+        "oracle_crps": 0.10643293908083869,
+        "oracle_cov90": 0.7848605577689243,
+        "oracle_width90": 0.2522586977788192
+      }
+    ]
+  },
+  "nonlinear_collapse": {
+    "noise_sd": 0.002,
+    "trials_per_amp": 6,
+    "true_order": [
+      0.58,
+      0.12,
+      0.81,
+      0.33
+    ],
+    "sweep": [
+      {
+        "amplitude": 0.05,
+        "entropy_bits_mean": 4.576855470124294,
+        "entropy_bits_std": 0.009736140700196558,
+        "max_entropy_bits": 4.584962500721156,
+        "expected_stage0_pole_err": 0.25353493577528524,
+        "closest_mode_posterior_prob": 0.04069091525203409
+      },
+      {
+        "amplitude": 0.25,
+        "entropy_bits_mean": 3.8376939839800417,
+        "entropy_bits_std": 0.2736949946021635,
+        "max_entropy_bits": 4.584962500721156,
+        "expected_stage0_pole_err": 0.062666312625647,
+        "closest_mode_posterior_prob": 0.08120697031870923
+      },
+      {
+        "amplitude": 0.6,
+        "entropy_bits_mean": 2.292732487231245,
+        "entropy_bits_std": 0.34145223660975443,
+        "max_entropy_bits": 4.584962500721156,
+        "expected_stage0_pole_err": 0.017720739871408268,
+        "closest_mode_posterior_prob": 0.23350665652088218
+      },
+      {
+        "amplitude": 1.0,
+        "entropy_bits_mean": 1.9567405766797439,
+        "entropy_bits_std": 0.4219811979133774,
+        "max_entropy_bits": 4.584962500721156,
+        "expected_stage0_pole_err": 0.014446698952293835,
+        "closest_mode_posterior_prob": 0.26278865143983915
+      },
+      {
+        "amplitude": 2.0,
+        "entropy_bits_mean": 1.3584121215892295,
+        "entropy_bits_std": 0.4823059530486826,
+        "max_entropy_bits": 4.584962500721156,
+        "expected_stage0_pole_err": 0.0027160253061308225,
+        "closest_mode_posterior_prob": 0.4198870498396239
+      }
+    ]
+  },
+  "notes": [
+    "Non-oracle OE sys-ID estimates unordered poles and input gain directly from noisy I/O data.",
+    "Non-oracle nonlinear learner fits continuous poles for all 24 orderings from a generic template [0.2, 0.4, 0.6, 0.8] (never sees true poles).",
+    "It still knows the parametric family (4-stage cascade); removing that assumption is the next research frontier."
+  ]
+}
