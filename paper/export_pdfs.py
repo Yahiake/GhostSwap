@@ -21,6 +21,7 @@ TARGETS = [
     ("11_flexible_joint_robot.svg", "fig_flexible_joint.pdf"),
     ("12_sensitivity_conformal.svg", "fig_sensitivity.pdf"),
     ("13_scaling_swap_vs_multistart.svg", "fig_scaling.pdf"),
+    ("14_mujoco_contact_arm.svg", "fig_mujoco.pdf"),
 ]
 
 BROWSER_PATHS = [

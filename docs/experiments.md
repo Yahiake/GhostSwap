@@ -165,3 +165,22 @@ All reported results are reproducible from `experiments/` and saved as JSON in `
 | 3 (6) | 0.0708 | 1.00 / 0.0709 | 0.80 / 0.0814 | 1.00 / 0.0709 |
 | 4 (24) | 0.0472 | 1.00 / 0.0481 | 0.90 / 0.0543 | 1.00 / 0.0481 |
 | 5 (120) | 0.0327 | 1.00 / 0.0339 | 0.88 / 0.0375 | 0.96 / 0.0346 |
+
+## 12 — MuJoCo 4.2 contact-rich flexible-joint arm (`experiments/12_mujoco_contact_arm.py`)
+
+**Output:** `results/12_mujoco_contact_arm.json`  
+**Figure:** `results/figures/14_mujoco_contact_arm.svg`
+
+- Real MuJoCo 4.2 rigid-body 2-body flexible-joint arm (`RK4`, substep `0.005 s`, 4 substeps -> `0.02 s`, tendon coupling `k_s = 6.0, d_s = 0.40`, compliant box bumpers at `+/- ~0.58 rad`, `noise = 0.008 rad`). Optional dependency: `pip install mujoco`.
+- Physics verification: free-space (`0` contacts) matches to `1.27e-8 rad` (hidden motor RMSE `0.0395 rad`, post-swap separation `0.3728 rad`). Contact-rich (`250-272` collisions) breaks symmetry by `0.1072 rad` (`~13x` above noise).
+- Compares a 5-member PyTorch GRU residual world-model ensemble (+ split conformal rollout band), 9-start random multi-start (`ms9`), and GhostSwap (`plainU` and `sensU`) across 10 seeds/regime:
+
+| Regime (10 seeds, avg contacts) | Uniq. kept | GRU CP Pre -> Post | GRU / `ms9` CRPS | GhostSwap CRPS (oracle) | `plainU` / `sensU` (w) | R / P |
+|---|---:|---:|---:|---:|---:|---:|
+| Free-space (12) | 2.00 +/- 0.00 | 87.4% -> 25.8% | 0.485 / 0.0824 | 0.0784 +/- 0.0197 (0.0751) | 72.7% / 93.9% (0.957) | 1.00 / 1.00 |
+| With contact (320) | 1.10 +/- 0.20 | 88.6% -> 66.6% | 0.233 / 0.0776 | 0.0891 +/- 0.0373 (0.0045) | 76.4% / 81.7% (0.562) | 0.60 / 0.60 |
+
+- **Motor-side encoder (`SD = 0.05 rad`, free-space):** drops post-swap RMSE to `0.0098 rad`.
+- **Two honest contact-physics failure modes:**
+  1. Finite-difference `sensU` raises free-space coverage (`72.7% -> 93.9%`) but inflates width to `0.957 rad` (Winkler score worsens `0.155 -> 0.971`) at discontinuous post-swap contact-timing derivatives.
+  2. With bumper collisions during training, deduplication collapses 9/10 seeds to 1 unique mode (`1.10 +/- 0.20`), but both GhostSwap and `ms9` drop to `R = 0.60` (`Gap = 0.1325 rad`) because `least_squares` stalls in nonsmooth contact-timing local minima.

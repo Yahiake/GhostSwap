@@ -49,6 +49,8 @@ All benchmarks use disjoint train / validation-calibration / test splits and rep
 | `08_robot_pendulum_swap.py` | Servo-pendulum, vigorous ~93 deg (10 seeds) | 0.0029 *(0.0029)* | 91.1% *(0.02)* | 1.00 / 1.00 | 0.0004 |
 | `09_flexible_joint_robot.py` | Flex-joint arm, horiz. `mgl=0` (10 seeds) | 0.6858 *(0.6680)* | 59.9% *(0.05)* | 0.90 / 0.90 | 0.0929 |
 | `09_flexible_joint_robot.py` | Flex-joint arm, vert. `mgl=0.5` (10 seeds) | 0.0065 *(0.0047)* | 77.3% *(0.03)* | 1.00 / 1.00 | 0.0065 |
+| `12_mujoco_contact_arm.py` | MuJoCo 4.2 free-space (10 seeds) | 0.0784 *(0.0751)* | 72.7% *(plain)* / 93.9% *(sens)* | 1.00 / 1.00 | 0.0240 |
+| `12_mujoco_contact_arm.py` | MuJoCo 4.2 bumper contact (10 seeds) | 0.0891 *(0.0045)* | 76.4% *(plain)* / 81.7% *(sens)* | 0.60 / 0.60 | 0.1325 |
 
 Key baselines and negative results on the same splits:
 
@@ -58,6 +60,7 @@ Key baselines and negative results on the same splits:
 - **Bidirectional flexible-joint arm (`09`, 10 seeds):** Under horizontal free-space operation (`mgl = 0`), swapping motor and link inertia/damping leaves `theta_L(t)` identical to `1.22e-15 rad` (hidden motor RMSE `0.171 rad`). With datasheet coupling `(k_s, d_s)`, GhostSwap recovers `2.00 +/- 0.00` modes (`CRPS = 0.6858 +/- 0.2426` vs. oracle `0.6680`, MLP `2.2080`; split conformal drops `88.0% -> 58.6%`). Adding one noisy motor-side encoder (`SD = 0.05 rad`) drops post-swap RMSE to `0.0044 rad`. Vertical gravity (`mgl = 0.5`) breaks symmetry, collapsing 10/10 seeds to `1.00 +/- 0.00` mode (`CRPS = 0.0065` vs. oracle `0.0047`).
 - **Sensitivity-scaled conformal union bands (`10`, 40 runs, zero post-swap leakage):** Propagating pre-swap Gauss-Newton covariance through the swapped trajectory Jacobian raises post-swap 90% union coverage on `09` horizontal from `59.9%` to `83.9%` (Winkler score `0.735 -> 0.397`, `-46%`), on `09` vertical from `77.3%` to `87.8%` (`0.055 -> 0.045`), and on `08` gentle from `77.9%` to `85.6%` (`0.074 -> 0.072`), while leaving already-calibrated `08` vigorous unchanged (`91.1% -> 91.2%`, width `0.017`).
 - **`O(n)` vs. random multi-start scaling (`11`, `n = 2..5`, 5 seeds each):** GhostSwap achieves `R = P = 1.00` at every `n` (`n! = 2..120` permutations), beating equal-budget random multi-start (`R = 0.70-0.90`) at every `n` and beating `5x`-budget `ms(25)` at `n = 5` (`R = 0.96`, CRPS `0.0346` vs. `0.0339`).
+- **MuJoCo 4.2 contact-rich arm (`12`, 10 seeds/regime):** Free-space operation keeps both inertia assignments aliased (`1.27e-8 rad`); a 5-member GRU world-model ensemble drops from `87.4%` to `25.8%` split conformal coverage (`CRPS = 0.485`), while GhostSwap hits `R = P = 1.00` (`CRPS = 0.0784` vs. oracle `0.0751`) and a noisy motor-side encoder yields `0.0098 rad` RMSE. Rigid-body bumper collisions break symmetry (`0.107 rad`), collapsing 9/10 seeds to 1 unique mode, while exposing two real contact limits: finite-difference sensitivity-band inflation (`0.957 rad`) and nonsmooth contact-timing minima (`R = 0.60` for both GhostSwap and `ms9`).
 - **Active single-sensor placement (`06`):** One noisy sensor (`SD = 0.30`, 200 trials) placed on the output of the replaced stage (`q0`) reduces post-swap MAP RMSE to `0.0000` (100% accuracy), compared to `0.0813` (`q1`), `0.1165` (`q2`), and `0.0996` (no sensor).
 
 ![Swap-and-Polish post-swap trajectories](results/figures/06_swap_polish_trajectories.svg)
@@ -69,6 +72,8 @@ Key baselines and negative results on the same splits:
 ![Sensitivity-scaled post-swap conformal union coverage](results/figures/12_sensitivity_conformal.svg)
 
 ![O(n) Swap-and-Polish vs random multi-start scaling](results/figures/13_scaling_swap_vs_multistart.svg)
+
+![MuJoCo 4.2 contact-rich flexible-joint arm](results/figures/14_mujoco_contact_arm.svg)
 
 ![Active single-sensor placement on a 4-stage cascade](results/figures/08_active_sensor_voi.svg)
 
@@ -91,7 +96,7 @@ Scripts write JSON outputs to `results/` and dependency-free SVG charts to `resu
 ## Repository layout
 
 - `src/ghostswap/` — cascades, sys-ID, baselines, Lagrangian solver, parsimonious stages, metrics.
-- `experiments/` — numbered scripts `01` through `11` from classical sys-ID to sensitivity-scaled conformal bands and `O(n)` scaling.
+- `experiments/` — numbered scripts `01` through `12` from classical sys-ID to MuJoCo contact-rich robotics (`12` requires optional `pip install mujoco`).
 - `tests/` — 17 unit tests covering equivalence checks, metrics, filters, Lagrangian bounds, time-varying union bands, and `Swap-and-Polish`.
 - `results/` — JSON logs and SVG figures.
 - `notebooks/walkthrough.ipynb` — interactive walkthrough.
