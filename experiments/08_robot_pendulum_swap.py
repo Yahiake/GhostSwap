@@ -215,7 +215,14 @@ def heterogeneous_swap_and_polish(u_tr, th_tr_obs, u_val, th_val_obs, seed: int 
     }
 
 
-def _write_svg_pendulum(path: Path, t: np.ndarray, true_modes: dict[str, np.ndarray], pred_gentle: np.ndarray, pred_vig: np.ndarray) -> None:
+def _write_svg_pendulum(
+    path: Path,
+    t: np.ndarray,
+    true_gentle: dict[str, np.ndarray],
+    pred_gentle: np.ndarray,
+    true_vig: dict[str, np.ndarray],
+    pred_vig: np.ndarray,
+) -> None:
     w, h, pad_l, pad_r, pad_t, pad_b = 820, 380, 62, 24, 44, 58
     pw, ph = w - pad_l - pad_r, h - pad_t - pad_b
     gap = 40
@@ -226,14 +233,22 @@ def _write_svg_pendulum(path: Path, t: np.ndarray, true_modes: dict[str, np.ndar
         f'<rect width="{w}" height="{h}" fill="#ffffff"/>',
         f'<text x="{w/2:.1f}" y="24" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1d2433">Nonlinear Servo-Pendulum Swap: Gentle (~10 deg) vs. Vigorous (~93 deg) Training</text>',
     ]
-    all_y = np.concatenate([v for v in true_modes.values()] + [pred_gentle.ravel(), pred_vig.ravel()])
+    all_y = np.concatenate(
+        [v for v in true_gentle.values()]
+        + [v for v in true_vig.values()]
+        + [pred_gentle.ravel(), pred_vig.ravel()]
+    )
     y0, y1 = float(all_y.min()), float(all_y.max())
     ym = 0.08 * (y1 - y0)
     y0, y1 = y0 - ym, y1 + ym
     x0, x1 = float(t.min()), float(t.max())
     sy = lambda y: pad_t + ph - (y - y0) / max(y1 - y0, 1e-9) * ph
 
-    for panel_idx, (subtitle, preds) in enumerate([("Gentle training: keeps 3 modes (A, B, C)", pred_gentle), ("Vigorous training: sin(theta) isolates World A", pred_vig)]):
+    panels = [
+        ("Gentle training: keeps 3 modes (A, B, C)", true_gentle, pred_gentle),
+        ("Vigorous training: sin(theta) isolates World A", true_vig, pred_vig),
+    ]
+    for panel_idx, (subtitle, t_modes, preds) in enumerate(panels):
         ox = pad_l + panel_idx * (hw + gap)
         sx = lambda x, ox=ox: ox + (x - x0) / max(x1 - x0, 1e-9) * hw
         poly = lambda ys, ox=ox: " ".join(f"{sx(float(x), ox):.1f},{sy(float(y)):.1f}" for x, y in zip(t, ys))
@@ -246,16 +261,21 @@ def _write_svg_pendulum(path: Path, t: np.ndarray, true_modes: dict[str, np.ndar
                 lines.append(f'<text x="{ox-8:.1f}" y="{py+4:.1f}" text-anchor="end" font-size="10" fill="#5c667a">{gy:.2f}</text>')
         lines.append(f'<line x1="{ox:.1f}" y1="{pad_t+ph}" x2="{ox+hw:.1f}" y2="{pad_t+ph}" stroke="#495057" stroke-width="1.2"/>')
         lines.append(f'<line x1="{ox:.1f}" y1="{pad_t}" x2="{ox:.1f}" y2="{pad_t+ph}" stroke="#495057" stroke-width="1.2"/>')
-        for k, row in true_modes.items():
-            lines.append(f'<polyline fill="none" stroke="#1d3557" stroke-width="2.4" stroke-dasharray="5,4" points="{poly(row)}"/>')
+        for wk, row in t_modes.items():
+            if panel_idx == 1 and wk != "A":
+                lines.append(f'<polyline fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="3,4" points="{poly(row)}"/>')
+            else:
+                lines.append(f'<polyline fill="none" stroke="#1d3557" stroke-width="2.6" stroke-dasharray="5,4" points="{poly(row)}"/>')
         for row in preds:
-            lines.append(f'<polyline fill="none" stroke="#2a9d8f" stroke-width="2.0" points="{poly(row)}"/>')
+            lines.append(f'<polyline fill="none" stroke="#2a9d8f" stroke-width="2.1" points="{poly(row)}"/>')
         lines.append(f'<text x="{ox+hw/2:.1f}" y="{h-pad_b+20}" text-anchor="middle" font-size="10.5" fill="#343a40">Time step after motor upgrade (tau_a = 0.04 s)</text>')
 
-    lines.append(f'<line x1="250" y1="{h-16}" x2="270" y2="{h-16}" stroke="#1d3557" stroke-width="2.6" stroke-dasharray="5,4"/>')
-    lines.append(f'<text x="276" y="{h-12}" font-size="10.5" fill="#212529">True worlds A, B, C (dashed)</text>')
-    lines.append(f'<line x1="470" y1="{h-16}" x2="490" y2="{h-16}" stroke="#2a9d8f" stroke-width="2.6"/>')
-    lines.append(f'<text x="496" y="{h-12}" font-size="10.5" fill="#212529">GhostSwap kept modes</text>')
+    lines.append(f'<line x1="185" y1="{h-16}" x2="205" y2="{h-16}" stroke="#1d3557" stroke-width="2.6" stroke-dasharray="5,4"/>')
+    lines.append(f'<text x="211" y="{h-12}" font-size="10.2" fill="#212529">Valid true worlds (dashed)</text>')
+    lines.append(f'<line x1="375" y1="{h-16}" x2="395" y2="{h-16}" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="3,4"/>')
+    lines.append(f'<text x="401" y="{h-12}" font-size="10.2" fill="#475569">Ruled-out B, C</text>')
+    lines.append(f'<line x1="500" y1="{h-16}" x2="520" y2="{h-16}" stroke="#2a9d8f" stroke-width="2.6"/>')
+    lines.append(f'<text x="526" y="{h-12}" font-size="10.2" fill="#212529">GhostSwap kept modes</text>')
     lines.append(f'<text x="16" y="{pad_t + ph/2:.1f}" text-anchor="middle" font-size="11" fill="#343a40" transform="rotate(-90 16 {pad_t + ph/2:.1f})">Joint angle theta (rad)</text>')
     lines.append("</svg>")
     path.write_text("\n".join(lines), encoding="utf-8")
@@ -361,7 +381,14 @@ def main():
     res_path = ROOT / "results" / "08_robot_pendulum_swap.json"
     res_path.write_text(json.dumps(out, indent=2), encoding="utf-8")
 
-    _write_svg_pendulum(ROOT / "results" / "figures" / "10_robot_pendulum_swap.svg", vis_g["t"], vis_g["true_modes"], vis_g["preds"], vis_v["preds"])
+    _write_svg_pendulum(
+        ROOT / "results" / "figures" / "10_robot_pendulum_swap.svg",
+        vis_g["t"],
+        vis_g["true_modes"],
+        vis_g["preds"],
+        vis_v["true_modes"],
+        vis_v["preds"],
+    )
 
     print("\n=== SERVO-PENDULUM SUMMARY (10 seeds, mean ± 95% CI, deduplicated, tol=0.04 rad) ===")
     for label, blk in [("GENTLE (~10 deg, 3 worlds A/B/C)", gentle), ("VIGOROUS (~93 deg, 1 world A)", vigorous)]:
