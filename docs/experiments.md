@@ -184,3 +184,19 @@ All reported results are reproducible from `experiments/` and saved as JSON in `
 - **Two honest contact-physics failure modes:**
   1. Finite-difference `sensU` raises free-space coverage (`72.7% -> 93.9%`) but inflates width to `0.957 rad` (Winkler score worsens `0.155 -> 0.971`) at discontinuous post-swap contact-timing derivatives.
   2. With bumper collisions during training, deduplication collapses 9/10 seeds to 1 unique mode (`1.10 +/- 0.20`), but both GhostSwap and `ms9` drop to `R = 0.60` (`Gap = 0.1325 rad`) because `least_squares` stalls in nonsmooth contact-timing local minima.
+
+## 13 — MuJoCo contact-aware MC conformal & coarse-to-fine polish (`experiments/13_mujoco_mc_conformal_and_global.py`)
+
+**Output:** `results/13_mujoco_mc_conformal_and_global.json`  
+**Figure:** `results/figures/15_mujoco_mc_conformal.svg`
+
+- Controlled ablation on the exact same 10 seeds/regime and real MuJoCo 4.2 bumper arm as `12`:
+  1. **`mc_confU` (24-particle Monte Carlo propagation from pre-swap Gauss-Newton covariance):** rolls particles through MuJoCo (where bumpers physically clamp motion) instead of linearly extrapolating finite-difference tangents.
+  2. **`coarse_polish` (LHS-32 derivative-free coarse screen on 2 trajectories + top-2 `least_squares` polish + `O(1)` swap):** targets nonsmooth contact-timing local minima.
+
+| Regime (10 seeds) | Kept | R / P | Gap | CRPS (oracle) | `plainU` (w, S) | `linU` (w, S) | `mc_confU` +/- 95% CI (w, S) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Free-space (2 modes) | 2.00 | 1.00 / 1.00 | 0.0228 | 0.0780 (0.0751) | 74.4% (0.049, 0.143) | 94.3% (0.955, 0.969) | **87.9%** +/- 5.6% (**0.082**, **0.111**) |
+| With contact (1 mode) | 1.30 | **0.80 / 0.75** | **0.1040** | **0.0632** (0.0045) | 83.5% (0.330, 0.668) | 85.5% (0.326, 0.625) | 83.5% +/- 8.8% (0.328, 0.664) |
+
+- **Takeaways:** On free-space runs whose post-swap rollout hits a bumper, `mc_confU` cuts width `11.6x` vs linear FD (`0.955 -> 0.082 rad`) and wins Winkler score over both `plainU` (`-22%`) and `linU` (`-89%`). On contact-rich training, `coarse_polish` raises recall `0.60 -> 0.80` (`P: 0.60 -> 0.75`, `CRPS: 0.0891 -> 0.0632`, `Gap: 0.1325 -> 0.1040 rad`).

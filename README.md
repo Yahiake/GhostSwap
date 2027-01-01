@@ -51,6 +51,8 @@ All benchmarks use disjoint train / validation-calibration / test splits and rep
 | `09_flexible_joint_robot.py` | Flex-joint arm, vert. `mgl=0.5` (10 seeds) | 0.0065 *(0.0047)* | 77.3% *(0.03)* | 1.00 / 1.00 | 0.0065 |
 | `12_mujoco_contact_arm.py` | MuJoCo 4.2 free-space (10 seeds) | 0.0784 *(0.0751)* | 72.7% *(plain)* / 93.9% *(sens)* | 1.00 / 1.00 | 0.0240 |
 | `12_mujoco_contact_arm.py` | MuJoCo 4.2 bumper contact (10 seeds) | 0.0891 *(0.0045)* | 76.4% *(plain)* / 81.7% *(sens)* | 0.60 / 0.60 | 0.1325 |
+| `13_mujoco_mc_conformal_and_global.py` | MuJoCo 4.2 free-space + `mc_confU` | 0.0780 *(0.0751)* | **87.9%** *(w=0.082, S=0.111)* | 1.00 / 1.00 | 0.0228 |
+| `13_mujoco_mc_conformal_and_global.py` | MuJoCo 4.2 contact + LHS-32 polish | **0.0632** *(0.0045)* | 83.5% *(w=0.328, S=0.664)* | **0.80 / 0.75** | **0.1040** |
 
 Key baselines and negative results on the same splits:
 
@@ -61,6 +63,7 @@ Key baselines and negative results on the same splits:
 - **Sensitivity-scaled conformal union bands (`10`, 40 runs, zero post-swap leakage):** Propagating pre-swap Gauss-Newton covariance through the swapped trajectory Jacobian raises post-swap 90% union coverage on `09` horizontal from `59.9%` to `83.9%` (Winkler score `0.735 -> 0.397`, `-46%`), on `09` vertical from `77.3%` to `87.8%` (`0.055 -> 0.045`), and on `08` gentle from `77.9%` to `85.6%` (`0.074 -> 0.072`), while leaving already-calibrated `08` vigorous unchanged (`91.1% -> 91.2%`, width `0.017`).
 - **`O(n)` vs. random multi-start scaling (`11`, `n = 2..5`, 5 seeds each):** GhostSwap achieves `R = P = 1.00` at every `n` (`n! = 2..120` permutations), beating equal-budget random multi-start (`R = 0.70-0.90`) at every `n` and beating `5x`-budget `ms(25)` at `n = 5` (`R = 0.96`, CRPS `0.0346` vs. `0.0339`).
 - **MuJoCo 4.2 contact-rich arm (`12`, 10 seeds/regime):** Free-space operation keeps both inertia assignments aliased (`1.27e-8 rad`); a 5-member GRU world-model ensemble drops from `87.4%` to `25.8%` split conformal coverage (`CRPS = 0.485`), while GhostSwap hits `R = P = 1.00` (`CRPS = 0.0784` vs. oracle `0.0751`) and a noisy motor-side encoder yields `0.0098 rad` RMSE. Rigid-body bumper collisions break symmetry (`0.107 rad`), collapsing 9/10 seeds to 1 unique mode, while exposing two real contact limits: finite-difference sensitivity-band inflation (`0.957 rad`) and nonsmooth contact-timing minima (`R = 0.60` for both GhostSwap and `ms9`).
+- **MuJoCo 4.2 MC conformal & coarse-to-fine fix (`13`, same 10 seeds/regime):** Rolling 24 pre-swap Gauss-Newton particles through MuJoCo (`mc_confU`) eliminates linear FD spikes at bumper contact — cutting free-space width `11.6x` (`0.955 -> 0.082 rad`) while hitting `87.9%` coverage and beating both `plainU` (`S = 0.143 -> 0.111`) and `linU` (`0.969 -> 0.111`). Derivative-free LHS-32 screening + polish raises contact-rich recall `0.60 -> 0.80` (`CRPS = 0.0891 -> 0.0632`, `Gap = 0.1325 -> 0.1040 rad`).
 - **Active single-sensor placement (`06`):** One noisy sensor (`SD = 0.30`, 200 trials) placed on the output of the replaced stage (`q0`) reduces post-swap MAP RMSE to `0.0000` (100% accuracy), compared to `0.0813` (`q1`), `0.1165` (`q2`), and `0.0996` (no sensor).
 
 ![Swap-and-Polish post-swap trajectories](results/figures/06_swap_polish_trajectories.svg)
@@ -74,6 +77,8 @@ Key baselines and negative results on the same splits:
 ![O(n) Swap-and-Polish vs random multi-start scaling](results/figures/13_scaling_swap_vs_multistart.svg)
 
 ![MuJoCo 4.2 contact-rich flexible-joint arm](results/figures/14_mujoco_contact_arm.svg)
+
+![MuJoCo 4.2 contact-aware MC conformal vs linear FD](results/figures/15_mujoco_mc_conformal.svg)
 
 ![Active single-sensor placement on a 4-stage cascade](results/figures/08_active_sensor_voi.svg)
 
@@ -96,11 +101,11 @@ Scripts write JSON outputs to `results/` and dependency-free SVG charts to `resu
 ## Repository layout
 
 - `src/ghostswap/` — cascades, sys-ID, baselines, Lagrangian solver, parsimonious stages, metrics.
-- `experiments/` — numbered scripts `01` through `12` from classical sys-ID to MuJoCo contact-rich robotics (`12` requires optional `pip install mujoco`).
+- `experiments/` — numbered scripts `01` through `13` from classical sys-ID to MuJoCo contact-rich robotics (`12`–`13` require optional `pip install mujoco`).
 - `tests/` — 17 unit tests covering equivalence checks, metrics, filters, Lagrangian bounds, time-varying union bands, and `Swap-and-Polish`.
 - `results/` — JSON logs and SVG figures.
 - `notebooks/walkthrough.ipynb` — interactive walkthrough.
-- `paper/` — LaTeX workshop draft (`main.tex`), BibTeX references (`refs.bib`), vector PDF figures (`figures/`), and compile notes.
+- `paper/` — compiled manuscript ([`main.pdf`](paper/main.pdf)), LaTeX source (`main.tex`), BibTeX (`refs.bib`), and vector PDF figures (`figures/`).
 - `docs/` — [`charter.md`](docs/charter.md), [`status.md`](docs/status.md), [`experiments.md`](docs/experiments.md), [`literature.md`](docs/literature.md), [`decisions.md`](docs/decisions.md).
 
 ## Prior work
@@ -109,10 +114,10 @@ All ten closest AI/ML papers (`2605.30542`, `2609.33030`, `2610.35877`, `2610.40
 
 ## Limitations
 
-- `05`–`07` use a Hammerstein-like monotonic-parsimonious stage prior (stronger than an unconstrained RNN/Transformer, weaker than fixed parametric equations).
-- `08` assumes the coupled 1st-order actuator + damped rigid-body pendulum family (unknown parameters and unknown world).
-- On identifiable nonlinear cascades (`05`), one of three seeds kept a suboptimal second mode (`P = 0.83`), and conformalized union coverage sits around 71% rather than 90% under model mismatch.
-- All experiments are low-dimensional ODE or synthetic benchmarks; visual and multi-body robotics tasks remain future work.
+- `05`–`07` use a Hammerstein-like monotonic-parsimonious stage prior; `08` assumes the coupled actuator-pendulum ODE family; `09` assumes the flexible-joint structure with datasheet `(k_s, d_s)`; `12`–`13` use the MuJoCo MJCF arm structure with bumper geometry.
+- On `05` nonlinear cascades (`amp = 2.0, noise = 0.01`), saturation-scale rescaling creates a practical alias below noise (`0.0056-0.0060` exact unit-slope bias), leaving 1/3 seeds with a second mode (`P = 0.83`).
+- On `09` horizontal, linear Gauss-Newton sensitivity conformal stays ~6 pts below nominal 90% (`83.9%`); on `12`–`13` contact-rich MuJoCo training, 2/10 seeds remain sensitive to local minima even after LHS-32 coarse screening (`R = 0.80`).
+- Higher-DOF manipulators, closed-loop feedback policies, and visual observations remain open.
 - No novelty claim is made for LTI commutativity, Rashomon sets, split conformal intervals, profile likelihood, unfalsified control, or active fault diagnosis.
 
 ## License

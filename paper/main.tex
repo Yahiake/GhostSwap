@@ -18,7 +18,7 @@
 \maketitle
 
 \begin{abstract}
-Learned world models, deep ensembles, and conformal predictors are typically evaluated under fixed dynamics or policy-induced covariate shift. When a single named internal component of a physical system is replaced, a qualitatively different failure occurs: distinct internal factorizations can produce identical pre-swap input--output trajectories ($w(X)=1$), yet diverge sharply after replacement ($P(Y\mid X)\neq Q(Y\mid X)$). We formulate this hidden component-replacement problem, analyze why standard uncertainty methods break on it, and identify a metric trap in which central predictive intervals mask counterfactual reward hacking. Using controlled ablations, we isolate two failure modes of local gradient-based disagreement (Rashomon-set bloat and disconnected loss valleys). We then evaluate a simple $O(n)$ barrier-jumping baseline, \emph{Swap-and-Polish}, paired with pre-swap $\varepsilon$-filtering and conformalized per-mode union bands. Across 2-stage linear and nonlinear cascades, a 4-stage cascade with active single-sensor placement, a continuous-time motor--load drive, a 3-state nonlinear servo-pendulum (10 seeds), and a 4-state bidirectional flexible-joint robot arm (10 seeds), Swap-and-Polish closely tracks the oracle predictive distribution without access to true parameters or post-swap observations. Propagating pre-swap Gauss--Newton parameter covariance through the swapped trajectory Jacobian (\emph{sensitivity-scaled conformal union}) closes most of the remaining post-swap under-coverage gap without post-swap data leakage (e.g., $59.9\%\to83.9\%$ on the horizontal flexible-joint arm, cutting union interval score by $46\%$), while adding zero width bloat where plain bands already hold ($91.1\%\to91.2\%$). In multi-stage scaling ($n=2\text{--}5$), $O(n)$ Swap-and-Polish maintains $1.00$ mode recall and beats both equal-budget and $5\times$-budget random multi-start at $n=5$. Finally, in a real MuJoCo~4.2 flexible-joint robot arm with rigid-body bumper collisions (10 seeds/regime) compared against a 5-member GRU residual world-model ensemble, free-space operation preserves exact aliasing ($1.27\times10^{-8}$\,rad; GRU split conformal drops $87.4\%\to25.8\%$, GhostSwap $R=P=1.00$), whereas bumper collisions break symmetry ($0.107$\,rad) while exposing two real contact-physics limits: finite-difference sensitivity-band width inflation and local contact-timing minima ($R=0.60$ for both GhostSwap and 9-start multi-start). We also characterize two practical identifiability effects: saturation-scale aliasing below sensor noise in flexible 2-stage Hammerstein cascades, and a 1D continuous gauge manifold in a 6-parameter flexible-joint transfer function.
+Learned world models, deep ensembles, and conformal predictors are typically evaluated under fixed dynamics or policy-induced covariate shift. When a single named internal component of a physical system is replaced, a qualitatively different failure occurs: distinct internal factorizations can produce identical pre-swap input--output trajectories ($w(X)=1$), yet diverge sharply after replacement ($P(Y\mid X)\neq Q(Y\mid X)$). We formulate this hidden component-replacement problem, analyze why standard uncertainty methods break on it, and identify a metric trap in which central predictive intervals mask counterfactual reward hacking. Using controlled ablations, we isolate two failure modes of local gradient-based disagreement (Rashomon-set bloat and disconnected loss valleys). We then evaluate a simple $O(n)$ barrier-jumping baseline, \emph{Swap-and-Polish}, paired with pre-swap $\varepsilon$-filtering and conformalized per-mode union bands. Across 2-stage linear and nonlinear cascades, a 4-stage cascade with active single-sensor placement, a continuous-time motor--load drive, a 3-state nonlinear servo-pendulum (10 seeds), and a 4-state bidirectional flexible-joint robot arm (10 seeds), Swap-and-Polish closely tracks the oracle predictive distribution without access to true parameters or post-swap observations. Propagating pre-swap Gauss--Newton parameter covariance through the swapped trajectory Jacobian (\emph{sensitivity-scaled conformal union}) closes most of the remaining post-swap under-coverage gap without post-swap data leakage (e.g., $59.9\%\to83.9\%$ on the horizontal flexible-joint arm, cutting union interval score by $46\%$), while adding zero width bloat where plain bands already hold ($91.1\%\to91.2\%$). In multi-stage scaling ($n=2\text{--}5$), $O(n)$ Swap-and-Polish maintains $1.00$ mode recall and beats both equal-budget and $5\times$-budget random multi-start at $n=5$. Finally, in a real MuJoCo~4.2 flexible-joint robot arm with rigid-body bumper collisions (10 seeds/regime) compared against a 5-member GRU residual world-model ensemble, free-space operation preserves exact aliasing ($1.27\times10^{-8}$\,rad; GRU split conformal drops $87.4\%\to25.8\%$, GhostSwap $R=P=1.00$), whereas bumper collisions break symmetry ($0.107$\,rad) while exposing finite-difference sensitivity spikes and nonsmooth contact minima ($R=0.60$). Propagating 24 pre-swap Gauss--Newton particles directly through MuJoCo (\emph{MC conformal union}) fixes the contact spike ($11.6\times$ sharper: $0.955\to0.082$\,rad at $87.9\%$ coverage, Winkler score $0.969\to0.111$ vs.\ plain $0.143$), and derivative-free LHS-32 coarse screening raises contact-rich recall from $0.60\to0.80$ (CRPS $0.0891\to0.0632$). We also characterize two practical identifiability effects: saturation-scale aliasing below sensor noise in flexible 2-stage Hammerstein cascades, and a 1D continuous gauge manifold in a 6-parameter flexible-joint transfer function.
 \end{abstract}
 
 \section{Introduction}
@@ -42,7 +42,7 @@ This paper contributes a focused problem study, evaluation diagnostic, empirical
   \item \textbf{$O(n)$ Swap-and-Polish, bidirectional coupling, calibration, and sensor placement.} Directly permuting learned homogeneous modules, reassigning linearized characteristic roots, or swapping bidirectionally coupled inertia pairs crosses loss barriers without $O(n!)$ search, tracking oracle CRPS across 2-stage, 4-stage, RK4 motor--load, 3-state nonlinear servo-pendulum, and 4-state bidirectional flexible-joint benchmarks. Across $n=2\text{--}5$ stages, it maintains $1.00$ recall while outperforming equal- and $5\times$-budget random multi-start at $n=5$. Sensitivity-scaled pre-swap conformal union bands raise post-swap coverage from $59.9\%\to83.9\%$ (\texttt{09} horizontal), $77.3\%\to87.8\%$ (\texttt{09} vertical), and $77.9\%\to85.6\%$ (\texttt{08} gentle) with strictly better union Winkler scores. In the 4-stage cascade, one noisy sensor on the replaced stage's output reduces post-swap RMSE to $0.0000$ (vs.\ $0.0813$--$0.1165$ downstream); on the flexible-joint arm, one noisy motor-side encoder reduces post-swap RMSE to $0.0044$\,rad.
 \end{enumerate}
 
-We explicitly avoid claiming novelty for linear time-invariant (LTI) cascade commutativity, Rashomon sets, split conformal prediction, delta-method covariance propagation, normalized nonconformity scores, profile likelihood, unfalsified control, or active fault diagnosis. All code, tests, JSON logs, and scripts are reproducible.
+We explicitly avoid claiming novelty for linear time-invariant (LTI) cascade commutativity, Rashomon sets, split conformal prediction, delta-method or Monte Carlo covariance propagation, normalized nonconformity scores, profile likelihood, unfalsified control, or active fault diagnosis. Code, tests, JSON logs, and scripts are available at \url{https://github.com/Yahiake/GhostSwap}.
 
 \section{Related Work}
 
@@ -94,7 +94,7 @@ Because equivalent factorizations form disconnected valleys in parameter space, 
 
 \section{Experiments}
 
-All neural and physics benchmarks (\texttt{02}--\texttt{12}) use strict disjoint splits for training, validation/conformal calibration, pre-swap testing, and post-swap evaluation. Full hyperparameters and split sizes are summarized in Appendix~\ref{app:repro}.
+All neural and physics benchmarks (\texttt{02}--\texttt{13}) use strict disjoint splits for training, validation/conformal calibration, pre-swap testing, and post-swap evaluation. Full hyperparameters and split sizes are summarized in Appendix~\ref{app:repro}.
 
 \subsection{Classical Control and Replacement Sufficiency (\texttt{01})}
 On a DC-normalized 4-stage linear cascade (poles $0.12, 0.33, 0.58, 0.81$; replace stage $0$ with $0.05$; $\sigma=0.01$; state carried over), non-oracle output-error (OE) system identification (unknown poles and estimated gain) recovers poles $[0.147, 0.288, 0.600, 0.806]$ (MAE $0.0233$) and noise SD $0.0100$, achieving post-swap CRPS $0.0490$ (oracle $0.0487$; 90\% coverage $85.1\%$ vs.\ $90.2\%$), whereas a 5-seed MLP ensemble achieves CRPS $0.1483$ and $12.9\%$ coverage. Thus, small known-equation linear systems are already solved by classical system identification.
@@ -111,7 +111,9 @@ Split conformal calibration holds pre-swap and collapses post-swap: 1-step teach
 \centering
 \caption{Controlled ablations on the 2-stage linear swap (\texttt{02}, 5 seeds, pre-swap filtered; \texttt{03}, 3 seeds, noise-floor Stage~1). Naive disagreement (\texttt{cfdis}) inflates central coverage while destroying union coverage and recall/precision.}
 \label{tab:negative}
-\small
+\setlength{\tabcolsep}{4pt}
+\footnotesize
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{lccccccc}
 \toprule
 Model & Pre RMSE & CRPS & Cent.\ Cov90 (w) & Union Cov90 (w) & Recall & Prec & Gap \\
@@ -126,7 +128,8 @@ Model & Pre RMSE & CRPS & Cent.\ Cov90 (w) & Union Cov90 (w) & Recall & Prec & G
 \texttt{03} \texttt{lag\_cfdis\_tight} & 0.0142 & 0.2186 & 27.9\% (0.23) & 14.8\% (0.06) & 0.17 & 0.17 & 0.375 \\
 \texttt{03} Oracle (2-mode) & 0.0100 & 0.1235 & 90.2\% (0.51) & 91.5\% (0.06) & 1.00 & 1.00 & 0.000 \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 Table~\ref{tab:negative} exposes two key findings. First, naive counterfactual disagreement (\texttt{cfdis\_tight}, $\lambda=0.01$) appears to improve central coverage ($9.7\%\to59.5\%$) and CRPS ($0.2657\to0.2458$), yet yields $6.6\%$ union coverage and $0.00/0.00$ recall/precision by pushing both hypotheses off the data manifold to span empty dead space. Second, driving Stage~1 to the noise floor ($0.011$--$0.014$) with augmented-Lagrangian constraints (\texttt{03}) keeps pre-swap error tight, yet \texttt{lag\_cfdis\_tight} still trails simple wide random initialization; even without disagreement loss, \texttt{std\_tight} fails an identifiable $\tanh$ control ($\mathrm{Gap}=0.294$, $\mathrm{R/P}=0.00/0.00$). Overparameterized modular networks admit an infinite manifold of fake internal cancellations inside $\mathcal{F}^\varepsilon$.
@@ -139,7 +142,9 @@ Introducing parsimonious monotonic stages (\texttt{04}) reduces this bloat: on l
 \centering
 \caption{Swap-and-Polish summary across experiments \texttt{05}--\texttt{09}. No true parameters or post-swap observations are supplied to the learner. Experiments \texttt{08} and \texttt{09} report mean $\pm$ 95\% CI over 10 seeds with basin deduplication.}
 \label{tab:main}
-\small
+\setlength{\tabcolsep}{4pt}
+\footnotesize
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{llccccc}
 \toprule
 Exp. & Benchmark & Kept & CRPS (oracle) & Union Cov90 (w) & R / P & Max Gap \\
@@ -154,7 +159,8 @@ Exp. & Benchmark & Kept & CRPS (oracle) & Union Cov90 (w) & R / P & Max Gap \\
 \texttt{09} & Flex-joint, horiz.\ $mgl=0$ (10 seeds) & $2.00\pm0.00$ & $0.6858\pm0.2426$ (0.6680) & $59.9\pm10.8\%$ (0.05) & 0.90 / 0.90 & 0.0929 \\
 \texttt{09} & Flex-joint, vert.\ $mgl=0.5$ (10 seeds) & $1.00\pm0.00$ & $0.0065\pm0.0015$ (0.0047) & $77.3\pm8.4\%$ (0.03) & 1.00 / 1.00 & 0.0065 \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 \begin{figure}[t]
@@ -170,7 +176,7 @@ Symmetric polishing recovers both linear modes on 5/5 seeds (Figure~\ref{fig:swa
 A follow-up identifiability check explains this residual behavior. First, replacing stage $0$ with a faster pole ($0.20\to0.05$) shifts the internal signal amplitude entering stage $1$'s nonlinearity ($\mathrm{std}(q)$ rises from $0.632$ to $0.757$ for $\tanh$, and $0.609$ to $0.700$ for algebraic saturation). Second, fitting the \emph{wrong} pole order $(0.88, 0.17)$ with exact noiseless nonlinear least squares reveals that rescaling saturation sharpness $\phi(sv)/s$ achieves noiseless bias RMSE $0.0060$ ($\tanh$, $s=[1.24,0.85]$) and $0.0056$ (algebraic saturation, $s=[1.32,0.73]$) even under an \emph{exact} $\phi'(0)=1$ constraint---and $0.0049$ when gain and slope are free ($c_1s_1=0.77, c_2s_2=1.18$). Both lie strictly below the $\sigma=0.010$ sensor noise floor (unlike fixed-shape unit-gain $\tanh$, whose wrong-order error is $0.0188$). Thus, a flexible Hammerstein class remains \emph{practically} nearly two-mode at $\mathrm{amp}=2.0$, $\sigma=0.01$; stronger excitation or lower noise is needed to guarantee single-mode uniqueness without fixing the exact functional form.
 
 \paragraph{Four-stage scaling and active single-sensor placement (\texttt{06}).}
-For the 4-stage cascade $(0.12, 0.33, 0.58, 0.81)$ ($\sigma=0.005$), only $n=4$ swap proposals are evaluated instead of $4!=24$. The base model learns poles $[0.817, 0.529, 0.185, 0.349]$; all four swaps pass pre-swap filtering ($0.0050$--$0.0051$) with $R=1.00$, $P=1.00$, max gap $0.0117$, and CRPS $0.0366$ (oracle $0.0360$). Over 200 Monte Carlo trials with one noisy sensor ($\mathrm{SD}=0.30$), instrumenting the replaced stage's output $q_0$ reduces posterior entropy to $0.000$ bits ($100.0\%$ accuracy, post-swap RMSE $0.0000$), versus $q_1$ ($1.171$ bits, $46.5\%$, $0.0813$), $q_2$ ($1.769$ bits, $34.5\%$, $0.1165$), and no sensor ($2.000$ bits, $25.0\%$, $0.0996$).
+For the 4-stage cascade with poles $(0.12, 0.33, 0.58, 0.81)$ ($\sigma=0.005$), only $n=4$ swap proposals are evaluated instead of $4!=24$. The base model learns poles $[0.817, 0.529, 0.185, 0.349]$; all four swaps pass pre-swap filtering ($0.0050$--$0.0051$) with $R=1.00$, $P=1.00$, max gap $0.0117$, and CRPS $0.0366$ (oracle $0.0360$). Over 200 Monte Carlo trials with one noisy sensor ($\mathrm{SD}=0.30$), instrumenting the replaced stage's output $q_0$ reduces posterior entropy to $0.000$ bits ($100.0\%$ accuracy, post-swap RMSE $0.0000$), versus $q_1$ ($1.171$ bits, $46.5\%$, $0.0813$), $q_2$ ($1.769$ bits, $34.5\%$, $0.1165$), and no sensor ($2.000$ bits, $25.0\%$, $0.0996$).
 
 \paragraph{Continuous-time RK4 motor--load drive (\texttt{07}).}
 Two continuous-time first-order stages ($\tau_m, \tau_L$) share identical load velocity traces (max difference $1.11\times 10^{-16}$, hidden motor RMSE $0.4356$) for $(0.08, 0.55)$ and $(0.55, 0.08)$. Replacing the motor with $\tau_m=0.02$\,s separates modes by $0.496$ RMS. Using continuous-time RK4 Neural ODE stages (fixing a relative-degree mismatch observed with 1-step-delayed discrete stages), GhostSwap recovers both true time constants on 3/3 seeds (CRPS $0.1032$ vs.\ oracle $0.1023$, $R=P=1.00$), outperforming split conformal ($84.8\%\to 50.4\%$), a single-module baseline (CRPS $0.1976$, $R=0.50$), and an MLP ensemble (CRPS $0.2759$).
@@ -258,49 +264,65 @@ To evaluate beyond hand-coded ODE loops and 2-lag MLPs, we build a 2-body flexib
 
 \begin{table}[t]
 \centering
-\caption{MuJoCo~4.2 flexible-joint bumper benchmark (\texttt{12}, 10 seeds/regime, mean $\pm$ 95\% CI).}
+\caption{MuJoCo~4.2 flexible-joint bumper benchmark (\texttt{12} baseline vs.\ \texttt{13} fixes, 10 seeds/regime, mean $\pm$ 95\% CI).}
 \label{tab:mujoco}
-\small
-\begin{tabular}{lcccccc}
+\setlength{\tabcolsep}{4pt}
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llcccccc}
 \toprule
-Regime (contacts) & Uniq. & GRU CP Pre$\to$Post & GRU / \texttt{ms9} CRPS & GhostSwap CRPS (ora) & \texttt{plainU} / \texttt{sensU} (w) & R / P \\
+Exp. & Regime (contacts) & Uniq. & GRU CP Pre$\to$Post & CRPS (ora) & \texttt{plainU} (w, S) & \texttt{linU} / \texttt{mcU} (w, S) & R / P \\
 \midrule
-Free-space (12) & $2.00\pm0.00$ & $87.4\%\to25.8\%$ & 0.485 / 0.0824 & $0.0784\pm0.0197$ (0.0751) & 72.7\% / 93.9\% (0.96) & 1.00 / 1.00 \\
-With contact (320) & $1.10\pm0.20$ & $88.6\%\to66.6\%$ & 0.233 / 0.0776 & $0.0891\pm0.0373$ (0.0045) & 76.4\% / 81.7\% (0.56) & 0.60 / 0.60 \\
+\texttt{12} & Free-space (12) & $2.00\pm0.00$ & $87.4\%\to25.8\%$ & 0.0784 (0.0751) & 72.7\% (0.05, 0.155) & 93.9\% (0.96, 0.971) & 1.00 / 1.00 \\
+\texttt{12} & With contact (320) & $1.10\pm0.20$ & $88.6\%\to66.6\%$ & 0.0891 (0.0045) & 76.4\% (0.28, 0.920) & 81.7\% (0.56, 0.936) & 0.60 / 0.60 \\
+\midrule
+\texttt{13} & Free-space + \texttt{mcU} & 2.00 & --- & 0.0780 (0.0751) & 74.4\% (0.05, 0.143) & \textbf{87.9\%} (\textbf{0.08}, \textbf{0.111}) & 1.00 / 1.00 \\
+\texttt{13} & Contact + LHS-32 & 1.30 & --- & \textbf{0.0632} (0.0045) & 83.5\% (0.33, 0.668) & 83.5\% (0.33, 0.664) & \textbf{0.80 / 0.75} \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
-Table~\ref{tab:mujoco} highlights both clear gains and two concrete contact-physics limits:
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/fig_mujoco_mc.pdf}
+\caption{Fixing the linear finite-difference contact spike in MuJoCo~4.2 (\texttt{13}, 10 seeds/regime). Rolling 24 Gauss--Newton particles directly through MuJoCo (\texttt{mc\_confU}) cuts free-space width $11.6\times$ ($0.955\to0.082$\,rad) and achieves the best union Winkler score.}
+\label{fig:mujoco_mc}
+\end{figure}
+
+Table~\ref{tab:mujoco} and Figure~\ref{fig:mujoco_mc} summarize the baseline (\texttt{12}) and both targeted fixes (\texttt{13}):
 \begin{itemize}
-  \item \textbf{Free-space aliasing (0 contacts in physics check):} World~$A$ and World~$B$ agree to $1.27\times10^{-8}$\,rad (hidden motor RMSE $0.0395$\,rad, post-swap separation $0.373$\,rad). GRU split conformal drops $61.6$ points ($87.4\%\to25.8\%$) and GRU CRPS is $6.2\times$ worse than GhostSwap ($0.485$ vs.\ $0.0784$, oracle $0.0751$). GhostSwap achieves $R=P=1.00$ (vs.\ \texttt{ms9} $R=0.95$), and one noisy motor-side encoder ($\mathrm{SD}=0.05$\,rad) collapses post-swap RMSE to $0.0098$\,rad.
-  \item \textbf{Limit 1 — finite-difference Jacobian spikes at contact:} In free-space runs whose \emph{post-swap} trajectory hits the bumper, finite-difference \texttt{sens\_confU} raises coverage ($72.7\%\to93.9\%$) but spikes in width ($0.957$\,rad) and worsens union Winkler score ($0.155\to0.971$) due to discontinuous collision-timing derivatives.
-  \item \textbf{Limit 2 — nonsmooth contact minima:} With collisions during training (avg.\ 320 contacts, pre-swap $A$--$B$ RMSE $0.107$\,rad), deduplication collapses 9/10 seeds to 1 unique mode ($1.10\pm0.20$), yet both GhostSwap and \texttt{ms9} miss the $0.15$\,rad tolerance on 4/10 seeds ($R=0.60$, Gap $0.133$\,rad) because \texttt{least\_squares} stalls in suboptimal contact-timing basins.
+  \item \textbf{Free-space aliasing (0 contacts in physics check):} World~$A$ and World~$B$ agree to $1.27\times10^{-8}$\,rad (hidden motor RMSE $0.0395$\,rad, post-swap separation $0.373$\,rad). GRU split conformal drops $61.6$ points ($87.4\%\to25.8\%$) and GRU CRPS is $6.2\times$ worse than GhostSwap ($0.485$ vs.\ $0.0784$, oracle $0.0751$; \texttt{ms9} $0.0824$, $R=0.95$). One noisy motor-side encoder ($\mathrm{SD}=0.05$\,rad) collapses post-swap RMSE to $0.0098$\,rad.
+  \item \textbf{Fixing Limit~1 with Monte Carlo propagation (\texttt{13}):} In free-space runs whose \emph{post-swap} trajectory hits the bumper, linear finite-difference \texttt{sens\_confU} inflates width to $0.955$\,rad (Winkler score $0.969$) due to discontinuous collision-timing derivatives. Drawing 24 parameter particles from $\hat{\Sigma}_k$ and rolling them through MuJoCo (where the bumper physically clamps motion) restores sharp calibration: $87.9\pm5.6\%$ coverage at $0.082$\,rad width ($11.6\times$ sharper) and Winkler score $0.111$ ($-22\%$ vs.\ plain, $-89\%$ vs.\ linear FD).
+  \item \textbf{Improving Limit~2 with derivative-free coarse screening (\texttt{13}):} Under heavy training collisions (avg.\ 320 contacts, pre-swap $A$--$B$ RMSE $0.107$\,rad), local \texttt{trf} stalls on 4/10 seeds ($R=0.60$ for both \texttt{12} and \texttt{ms9}). Adding a 32-point LHS derivative-free screen on 2 training trajectories before polishing raises contact-rich recall to $R=0.80$ ($P=0.75$), cuts CRPS $29\%$ ($0.0891\to0.0632$), and lowers max gap from $0.1325$ to $0.1040$\,rad.
 \end{itemize}
 
 \section{Limitations}
 
 \begin{itemize}
   \item \textbf{Structural priors.} Experiments \texttt{05}--\texttt{07} employ a Hammerstein-like monotonic stage prior, \texttt{08} assumes the coupled actuator--pendulum ODE family, and \texttt{09} assumes the flexible-joint ODE structure with known datasheet coupling $(k_s, d_s)$ and gravity setting $mgl$. None is a prior-free monolithic world model.
-  \item \textbf{Contact-rich and high-dimensional systems.} Benchmark \texttt{12} introduces real MuJoCo rigid-body collisions, exposing nonsmooth optimization traps ($R=0.60$ for both GhostSwap and \texttt{ms9}) and finite-difference sensitivity spikes at collision onset. Higher-DOF manipulators, unknown component counts, and pixel observations remain open.
-  \item \textbf{Post-swap calibration under large nonlinear amplification or contact.} Sensitivity-scaled conformal union bands (\texttt{10}) substantially narrow the gap on smooth ODEs \texttt{08}--\texttt{09}, but remain $\sim4$--$6$ points below $90\%$ on \texttt{09} horizontal and over-expand width at discontinuous contacts (\texttt{12}, $0.957$\,rad). Extending this cleanly to unconstrained neural modules (\texttt{05}) and nonsmooth contact simulators remains open.
+  \item \textbf{Contact-rich and high-dimensional systems.} Benchmark \texttt{12}--\texttt{13} introduces real MuJoCo rigid-body collisions; derivative-free coarse screening lifts recall from $0.60\to0.80$, leaving 2/10 contact-rich seeds sensitive to local minima. Higher-DOF manipulators, unknown component counts, and pixel observations remain open.
+  \item \textbf{Post-swap calibration under large nonlinear amplification.} Sensitivity-scaled conformal (\texttt{10}) closes most of the gap on smooth ODEs \texttt{08}--\texttt{09} (still $\sim4$--$6$ points below $90\%$ on \texttt{09} horizontal), and Monte Carlo MuJoCo propagation (\texttt{13}) eliminates contact-timing width spikes ($0.955\to0.082$\,rad). Extending this cleanly to unconstrained neural modules (\texttt{05}) remains open.
 \end{itemize}
 
 \section{Conclusion}
 
 Hidden component replacement creates a practically important failure mode where standard pre-swap calibration and local gradient-based disagreement break down. Evaluating multimodal uncertainty honestly requires per-mode union intervals alongside mode recall and precision. On homogeneous cascades, continuous-time drives, a heterogeneous nonlinear servo-pendulum, and a bidirectional 4-state flexible-joint robot arm, simple $O(n)$ barrier-jumping proposals paired with pre-swap $\varepsilon$-filtering closely track oracle post-swap uncertainty, outperform budget-matched random multi-start as $n$ grows, and identify the single internal measurement that resolves ambiguity. Propagating pre-swap parameter covariance through the swapped trajectory Jacobian recovers most of the remaining post-swap coverage gap without peeking at post-swap outcomes. Extending these ideas to contact-rich, high-dimensional, and less structured neural world models is the natural next step.
 
+\clearpage
 \appendix
 \section{Reproducibility Summary}
 \label{app:repro}
 
-Table~\ref{tab:repro} lists scripts, noise levels, splits, proposal budgets, tolerances, and seed counts for experiments \texttt{01}--\texttt{12}. All outputs are stored verbatim in \texttt{results/*.json} and validated by 17 unit tests in \texttt{tests/}.
+Table~\ref{tab:repro} lists scripts, noise levels, splits, proposal budgets, tolerances, and seed counts for experiments \texttt{01}--\texttt{13}. All outputs are stored verbatim in \texttt{results/*.json} and validated by 17 unit tests in \texttt{tests/}.
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
-\caption{Experimental configuration and split summary for \texttt{01}--\texttt{09}.}
+\caption{Experimental configuration and split summary for \texttt{01}--\texttt{13}.}
 \label{tab:repro}
+\setlength{\tabcolsep}{4pt}
 \footnotesize
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{lllccc}
 \toprule
 Exp. & Script (\texttt{experiments/}) & Learner / Prior & Noise $\sigma$ & Seeds & Mode tol. / Filter \\
@@ -317,14 +339,16 @@ Exp. & Script (\texttt{experiments/}) & Learner / Prior & Noise $\sigma$ & Seeds
 \texttt{10} & \texttt{10\_sensitivity\_conformal.py} & GN sensitivity conformal & as \texttt{08}/\texttt{09} & 10/regime & zero post-swap leakage \\
 \texttt{11} & \texttt{11\_scaling\_swap\_vs\_multistart.py} & $n=2$--$5$ LTI OE scaling & $0.005$ & 5/level & $0.06$ / $1.35\times$ \\
 \texttt{12} & \texttt{12\_mujoco\_contact\_arm.py} & MuJoCo 4.2 + GRU ens. & $0.008$\,rad & 10/regime & $0.15$\,rad / $1.30\times$ \\
+\texttt{13} & \texttt{13\_mujoco\_mc\_conformal\_and\_global.py} & MuJoCo 4.2 \texttt{mcU} + LHS-32 & $0.008$\,rad & 10/regime & $0.15$\,rad / $1.30\times$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
-\noindent\textbf{Exact splits in \texttt{08}--\texttt{09}, \texttt{12}.}
+\noindent\textbf{Exact splits in \texttt{08}--\texttt{09}, \texttt{12}--\texttt{13}.}
 \texttt{08}: 10 train / 6 val-cal / 6 pre-test trajectories ($T=180$, $\Delta t=0.05$\,s), post-swap $T=140$, dedupe tol.\ $0.015$\,rad.
 \texttt{09}: 8 train / 5 val-cal / 5 pre-test trajectories ($T=160$, $\Delta t=0.02$\,s), post-swap $T=220$, dedupe tol.\ $0.05$\,rad, OU correlation $\rho=0.92$.
-\texttt{12}: 8 train / 5 val-cal / 5 pre-test trajectories ($T=150$, MuJoCo RK4 $\Delta t_{\mathrm{sim}}=0.005$\,s, 4 substeps), post-swap $T=180$, dedupe tol.\ $0.05$\,rad, bumpers via \texttt{solref="0.015 0.6"}.
+\texttt{12}--\texttt{13}: 8 train / 5 val-cal / 5 pre-test trajectories ($T=150$, MuJoCo RK4 $\Delta t_{\mathrm{sim}}=0.005$\,s, 4 substeps), post-swap $T=180$, dedupe tol.\ $0.05$\,rad, bumpers via \texttt{solref="0.015 0.6"}.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
