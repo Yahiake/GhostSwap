@@ -114,6 +114,55 @@ def _char_roots(tau_a: float, gamma: float, wn2: float) -> list[float]:
     return sorted([float(r_a), float(r1), float(r2)])
 
 
+def _dedupe_candidates(
+    params_list: list[tuple[float, float, float]],
+    radii_list: list[float],
+    val_rmses: list[float],
+    u_pre: np.ndarray,
+    u_post: np.ndarray,
+    tol_rmse: float = 0.015,
+) -> tuple[list[tuple[float, float, float]], list[float], np.ndarray]:
+    """Keep distinct post-swap trajectories (prefers lowest pre-swap val_RMSE per cluster)."""
+    order = np.argsort(val_rmses)
+    kept_p, kept_r, kept_traj = [], [], []
+    for idx in order:
+        p = params_list[int(idx)]
+        th_pr, om_pr, _ = simulate_pendulum_rk4(*p, u_pre)
+        th_po, _, _ = simulate_pendulum_rk4(TAU_NEW, p[1], p[2], u_post, th0=th_pr[-1], om0=om_pr[-1])
+        is_dup = any(float(np.sqrt(np.mean((th_po - tr) ** 2))) <= tol_rmse for tr in kept_traj)
+        if not is_dup:
+            kept_p.append(p)
+            kept_r.append(radii_list[int(idx)])
+            kept_traj.append(th_po)
+    return kept_p, kept_r, np.asarray(kept_traj)
+
+
+def random_multistart_baseline(
+    u_tr, th_tr_obs, u_val, th_val_obs, n_starts: int = 9, seed: int = 0
+) -> tuple[list[tuple[float, float, float]], list[float], list[float]]:
+    """Brute-force random multi-start WITHOUT root-exchange jumps (more compute than O(n)=3)."""
+    rng = np.random.default_rng(seed + 999)
+    polished, val_rmses, val_radii = [], [], []
+    for _ in range(n_starts):
+        init = (float(rng.uniform(0.08, 3.0)), float(rng.uniform(1.0, 11.0)), float(rng.uniform(0.5, 16.0)))
+        p = _fit_pendulum(u_tr, th_tr_obs, init, max_nfev=65)
+        pv = simulate_batch(*p, u_val)
+        res = np.abs(pv - th_val_obs)
+        vr = float(np.sqrt(np.mean(res ** 2)))
+        flat = res.ravel()
+        ql = min(1.0, np.ceil((len(flat) + 1) * 0.90) / len(flat))
+        polished.append(p)
+        val_rmses.append(vr)
+        val_radii.append(float(np.quantile(flat, ql)))
+    min_v = min(val_rmses)
+    mask = [r <= 1.35 * min_v for r in val_rmses]
+    return (
+        [p for p, ok in zip(polished, mask) if ok],
+        [r for r, ok in zip(val_radii, mask) if ok],
+        [v for v, ok in zip(val_rmses, mask) if ok],
+    )
+
+
 def heterogeneous_swap_and_polish(u_tr, th_tr_obs, u_val, th_val_obs, seed: int = 0) -> tuple[list[tuple[float, float, float]], dict]:
     rng = np.random.default_rng(seed)
     # 1. Fit ONE base model (best of 2 random starts, ZERO knowledge of Worlds A/B/C!).
@@ -244,19 +293,23 @@ def run_regime(amp: float, seeds: list[int], true_world_names: list[str]) -> tup
         cp_post = float(np.mean([np.mean((y >= mm - q_roll) & (y <= mm + q_roll)) for y in y_obs_list]))
         mlp_crps = float(np.mean([gs.crps_from_samples(mlp_post, y) for y in y_obs_list]))
 
-        # 2. GhostSwap Heterogeneous Root-Exchange Swap-and-Polish
-        kept, info = heterogeneous_swap_and_polish(u_tr, th_tr, u_val, th_val, seed=s)
-        preds = []
-        for p in kept:
-            th_pr, om_pr, _ = simulate_pendulum_rk4(*p, u_pre)
-            th_po, _, _ = simulate_pendulum_rk4(TAU_NEW, p[1], p[2], u_post, th0=th_pr[-1], om0=om_pr[-1])
-            preds.append(th_po)
-        preds = np.asarray(preds)
+        # 2. GhostSwap Heterogeneous Root-Exchange Swap-and-Polish (+ deduplication!)
+        kept_raw, info = heterogeneous_swap_and_polish(u_tr, th_tr_obs=th_tr, u_val=u_val, th_val_obs=th_val, seed=s)
+        kept_v_raw = [v for v, ok in zip(info["val_rmses"], info["kept_mask"]) if ok]
+        kept, kept_radii, preds = _dedupe_candidates(kept_raw, info["kept_radii"], kept_v_raw, u_pre, u_post, tol_rmse=0.015)
+
+        # 3. Brute-force 9-start random multi-start baseline (NO root-exchange, ~2x more fits!)
+        ms_p, ms_r, ms_v = random_multistart_baseline(u_tr, th_tr, u_val, th_val, n_starts=9, seed=s)
+        ms_kept, ms_radii, ms_preds = _dedupe_candidates(ms_p, ms_r, ms_v, u_pre, u_post, tol_rmse=0.015)
+        ms_mr = gs.mode_recall_and_precision(ms_preds, target_mat, tol_rmse=0.04)
+        ms_reps = np.repeat(ms_preds, 40, axis=0)
+        ms_sn = ms_reps + rng.normal(scale=NOISE_SD, size=ms_reps.shape)
+        ms_crps = float(np.mean([gs.crps_from_samples(ms_sn, y) for y in y_obs_list]))
 
         reps = np.repeat(preds, 40, axis=0)
         sn = reps + rng.normal(scale=NOISE_SD, size=reps.shape)
         crps = float(np.mean([gs.crps_from_samples(sn, y) for y in y_obs_list]))
-        uc, uw = zip(*[gs.union_interval_coverage_radii(preds, np.asarray(info["kept_radii"]), y) for y in y_obs_list])
+        uc, uw = zip(*[gs.union_interval_coverage_radii(preds, np.asarray(kept_radii), y) for y in y_obs_list])
         mr = gs.mode_recall_and_precision(preds, target_mat, tol_rmse=0.04)
 
         reps_o = np.repeat(target_mat, 40, axis=0)
@@ -265,11 +318,16 @@ def run_regime(amp: float, seeds: list[int], true_world_names: list[str]) -> tup
 
         row = {
             "seed": s,
-            "n_kept": info["n_kept"],
+            "n_kept_raw": info["n_kept"],
+            "n_kept": len(kept),
             "val_rmses": [round(r, 5) for r in info["val_rmses"]],
             "cp_pre_cov90": cp_pre,
             "cp_post_cov90": cp_post,
             "mlp_crps": mlp_crps,
+            "ms9_kept": len(ms_kept),
+            "ms9_crps": ms_crps,
+            "ms9_recall": ms_mr["recall"],
+            "ms9_precision": ms_mr["precision"],
             "ghostswap_crps": crps,
             "oracle_crps": ora_crps,
             "conf_ucov90": float(np.mean(uc)),
@@ -282,32 +340,38 @@ def run_regime(amp: float, seeds: list[int], true_world_names: list[str]) -> tup
         if s == seeds[0]:
             vis0 = {"t": np.arange(len(u_post) + 1), "true_modes": true_modes, "preds": preds}
         print(
-            f"  amp={amp:3.1f} s={s} | kept={info['n_kept']} (val={row['val_rmses']}) | CP {cp_pre:.1%}->{cp_post:.1%} "
-            f"| CRPS={crps:.4f} (ora {ora_crps:.4f}, mlp {mlp_crps:.4f}) | confU={row['conf_ucov90']:.1%}({row['conf_uwid90']:.2f}) | R={mr['recall']:.2f} P={mr['precision']:.2f} Gap={mr['max_true_mode_gap']:.4f}"
+            f"  amp={amp:3.1f} s={s} | kept={len(kept)} (raw={info['n_kept']}) | ms9={len(ms_kept)} R={ms_mr['recall']:.2f} "
+            f"| CP {cp_pre:.1%}->{cp_post:.1%} | CRPS={crps:.4f} (ora {ora_crps:.4f}, ms9 {ms_crps:.4f}) | confU={row['conf_ucov90']:.1%} | R={mr['recall']:.2f} P={mr['precision']:.2f}"
         )
 
     skip = {"seed", "val_rmses"}
+    n = len(rows)
     agg = {k: float(np.mean([r[k] for r in rows])) for k in rows[0] if k not in skip}
-    return {"amp": amp, "true_worlds": true_world_names, "mean": agg, "runs": rows}, vis0
+    ci95 = {k: float(1.96 * np.std([r[k] for r in rows], ddof=1) / np.sqrt(n)) if n > 1 else 0.0 for k in rows[0] if k not in skip}
+    return {"amp": amp, "n_seeds": n, "true_worlds": true_world_names, "mean": agg, "ci95": ci95, "runs": rows}, vis0
 
 
 def main():
-    print("Running GhostSwap 08 — Heterogeneous 3-State Nonlinear Servo-Pendulum Benchmark...")
-    gentle, vis_g = run_regime(0.3, [0, 1, 2], ["A", "B", "C"])
-    vigorous, vis_v = run_regime(2.0, [0, 1, 2], ["A"])
+    print("Running GhostSwap 08 — Heterogeneous 3-State Nonlinear Servo-Pendulum (10 seeds, deduplicated + 9-start baseline)...")
+    seeds = list(range(10))
+    gentle, vis_g = run_regime(0.3, seeds, ["A", "B", "C"])
+    vigorous, vis_v = run_regime(2.0, seeds, ["A"])
 
-    out = {"benchmark": "GhostSwap 08 (3-state RK4 nonlinear servo-pendulum)", "gentle_ambiguous": gentle, "vigorous_identifiable": vigorous}
+    out = {"benchmark": "GhostSwap 08 (3-state RK4 nonlinear servo-pendulum, 10 seeds, deduplicated)", "gentle_ambiguous": gentle, "vigorous_identifiable": vigorous}
     res_path = ROOT / "results" / "08_robot_pendulum_swap.json"
     res_path.write_text(json.dumps(out, indent=2), encoding="utf-8")
 
     _write_svg_pendulum(ROOT / "results" / "figures" / "10_robot_pendulum_swap.svg", vis_g["t"], vis_g["true_modes"], vis_g["preds"], vis_v["preds"])
 
-    print("\n=== SERVO-PENDULUM SUMMARY (3 seeds, tol=0.04 rad) ===")
+    print("\n=== SERVO-PENDULUM SUMMARY (10 seeds, mean ± 95% CI, deduplicated, tol=0.04 rad) ===")
     for label, blk in [("GENTLE (~10 deg, 3 worlds A/B/C)", gentle), ("VIGOROUS (~93 deg, 1 world A)", vigorous)]:
-        m = blk["mean"]
+        m, c = blk["mean"], blk["ci95"]
         print(
-            f"{label:35s} | kept={m['n_kept']:.2f} | CP {m['cp_pre_cov90']:.1%}->{m['cp_post_cov90']:.1%} "
-            f"| CRPS={m['ghostswap_crps']:.4f} (ora {m['oracle_crps']:.4f}, mlp {m['mlp_crps']:.4f}) | confU={m['conf_ucov90']:.1%}({m['conf_uwid90']:.2f}) | R={m['recall']:.2f} P={m['precision']:.2f} Gap={m['max_gap']:.4f}"
+            f"{label:35s} | uniq={m['n_kept']:.2f}±{c['n_kept']:.2f} (raw {m['n_kept_raw']:.2f}) "
+            f"| CP {m['cp_pre_cov90']:.1%}->{m['cp_post_cov90']:.1%} "
+            f"| GS CRPS={m['ghostswap_crps']:.4f}±{c['ghostswap_crps']:.4f} (ora {m['oracle_crps']:.4f}, ms9 {m['ms9_crps']:.4f}, mlp {m['mlp_crps']:.4f}) "
+            f"| confU={m['conf_ucov90']:.1%}±{c['conf_ucov90']:.1%} ({m['conf_uwid90']:.2f}) "
+            f"| R={m['recall']:.2f} (ms9 {m['ms9_recall']:.2f}) P={m['precision']:.2f} Gap={m['max_gap']:.4f}"
         )
     print(f"Saved: {res_path}")
 

@@ -41,6 +41,19 @@ flowchart LR
 | **DivDis** (Lee, Yao, Finn) | ICLR 2023, [arXiv:2202.03418](https://arxiv.org/abs/2202.03418) | Diversify heads to agree on train data and disagree on *unlabeled OOD test inputs* | Unlabeled target inputs $X_{\text{test}}$; small target disambiguation set | Multi-head hypothesis bank | OOD robustness | Closest to **disagreement regularization**; requires *unlabeled OOD inputs* with fixed mechanism, whereas CF-Dis pushes apart *virtual internal module swaps* `do(A := A_new)` on the *same* input distribution |
 | **D-BAT** (Pagliardini, Jaggi, Fleuret, Karimireddy) | ICLR 2023, [arXiv:2202.04414](https://arxiv.org/abs/2202.04414) | Diversity-by-disagreement training to overcome simplicity bias | Unlabeled OOD data | Diverse ensemble | Transfer benchmarks | Same key difference: covariate shift / OOD inputs vs. *internal component swap* |
 
+## Control Theory, Identifiability & Fault Diagnosis Lineage (Verified via Search, 2027-01-01)
+
+*These classical fields solve closely related problems when parametric equations or candidate model banks are known. Do NOT claim novelty for their ingredients.*
+
+| Field / Paper | Core Idea | Overlap & Exact Difference vs. GhostSwap |
+|---|---|---|
+| **Profile Likelihood** — Raue et al. (2009), *Bioinformatics* 25(15):1923–1929 | Distinguishes structural vs. practical non-identifiability in partially observed ODEs via profile likelihoods | Grounds our gentle-vs-vigorous identifiability gap; focuses on parameter confidence intervals in known symbolic ODEs, not neural module swaps or union predictive sets |
+| **Differential-Algebra Identifiability** — SIAN / `StructuralIdentifiability.jl` | Checks *a priori* global/local identifiability of symbolic ODEs | Requires exact known symbolic ODEs; does not learn candidate sets from noisy data or score post-swap predictive uncertainty |
+| **Unfalsified Control** — Safonov & Tsao (1997), *IEEE TAC* | Maintains the set of candidate controllers/models not falsified by past I/O data | Direct ancestor of our pre-swap $\varepsilon$-filter; switches online to a stabilizing controller rather than propagating multimodal swap uncertainty |
+| **Active Fault Diagnosis (AFD)** — Campbell & Nikoukhah (2004), *Auxiliary Signal Design* | Designs auxiliary test signals to discriminate among a predefined bank of nominal/faulty models | Direct ancestor of active model discrimination; assumes the candidate model bank is given up front, whereas GhostSwap discovers it from passive data |
+| **Multiple-Model Adaptive Estimation (MMAE / IMM)** — Magill (1965); Blom & Bar-Shalom (1988) | Parallel bank of Kalman filters weighted by Bayesian likelihood | Classic Bayesian weighting over competing modes; assumes a predefined, distinguishable bank (non-identifiability stalls weight convergence) |
+| **Set-Membership System ID** — Feasible Parameter Sets (FPS) | Bounded-error set of all models consistent with measurements | Bounded-error ancestor of $\Theta^\varepsilon$; does not diagnose neural $\varepsilon$-set bloat or central-vs-union coverage traps under component swaps |
+
 ## Exact Gap Hypothesis (Confirmed Against Full PDFs, 2027-01-01)
 
 1. **`arXiv:2610.35877` (Mittal & Gupta, Sec. 9 Limitations, p. 11):** Explicitly states their guarantees *"require shared conditional dynamics ... **mechanism shift** ... require additional data or methods."* Replacing a hidden component breaks $P(Y \mid X) = Q(Y \mid X)$ even when pre-swap density ratio $w(X) = 1$.
