@@ -98,26 +98,35 @@ def swap_and_polish_discover(
     swapped_h.actuator = copy.deepcopy(best_h.plant)
     swapped_h.plant = copy.deepcopy(best_h.actuator)
 
-    # 3. Short polish on pre-swap training data (zero post-swap peeking!).
+    # 3. Symmetric polish on pre-swap training data (fixes base underfit; zero post-swap peeking!).
+    _fit_one_stage(best_h, u_t, x_t, v_grid, epochs=polish_epochs, lr=0.015)
     _fit_one_stage(swapped_h, u_t, x_t, v_grid, epochs=polish_epochs, lr=0.02)
 
-    # 4. Strict pre-swap epsilon-consistency filter.
+    # 4. Strict pre-swap epsilon-consistency filter + per-mode split-conformal radius!
     cands = [best_h, swapped_h]
-    val_rmses = []
+    val_rmses, val_radii = [], []
     with torch.no_grad():
         for h in cands:
-            val_rmses.append(float(np.sqrt(np.mean((h.rollout_full(u_vt)[0].numpy() - x_vnp) ** 2))))
+            pred_v = h.rollout_full(u_vt)[0].numpy().astype(np.float64)
+            resid = np.abs(pred_v - x_vnp)
+            val_rmses.append(float(np.sqrt(np.mean(resid ** 2))))
+            flat_r = resid.ravel()
+            n_r = len(flat_r)
+            q_lvl = min(1.0, np.ceil((n_r + 1) * 0.90) / n_r)
+            val_radii.append(float(np.quantile(flat_r, q_lvl)))
     min_val = min(val_rmses)
     # Keep a candidate iff its held-out pre-swap RMSE is within rel_eps_tol of the best pre-swap fit.
     # (No oracle noise SD needed!)
     thresh = rel_eps_tol * min_val
     kept_mask = [r <= thresh for r in val_rmses]
     kept = [h for h, ok in zip(cands, kept_mask) if ok]
+    kept_radii = [r for r, ok in zip(val_radii, kept_mask) if ok]
 
     info = {
         "base_val_rmse": val_rmses[0],
         "swapped_val_rmse": val_rmses[1],
         "kept_mask": kept_mask,
+        "kept_radii": kept_radii,
         "n_kept": len(kept),
         "learned_poles_kept": [(float(h.actuator.pole.detach()), float(h.plant.pole.detach())) for h in kept],
     }
@@ -219,6 +228,7 @@ def run_regime(phi_name: str, amp: float, seeds: list[int], ambiguous: bool) -> 
         s_noisy = reps + rng.normal(scale=NOISE_SD, size=reps.shape)
         crps = float(np.mean([gs.crps_from_samples(s_noisy, y) for y in y_obs_list]))
         ucov, uwid = zip(*[gs.union_interval_coverage(preds, NOISE_SD, y, level=0.90) for y in y_obs_list])
+        cp_ucov, cp_uwid = zip(*[gs.union_interval_coverage_radii(preds, np.asarray(info["kept_radii"]), y) for y in y_obs_list])
         ccov, cwid = zip(*[gs.interval_coverage(s_noisy, y, level=0.90) for y in y_obs_list])
         mr = gs.mode_recall_and_precision(preds, true_modes, tol_rmse=0.06)
 
@@ -238,6 +248,8 @@ def run_regime(phi_name: str, amp: float, seeds: list[int], ambiguous: bool) -> 
             "central_width90": float(np.mean(cwid)),
             "union_cov90": float(np.mean(ucov)),
             "union_width90": float(np.mean(uwid)),
+            "conf_union_cov90": float(np.mean(cp_ucov)),
+            "conf_union_width90": float(np.mean(cp_uwid)),
             "oracle_union_cov90": float(np.mean(oc)),
             "oracle_union_width90": float(np.mean(ow)),
             "recall": mr["recall"],
@@ -258,10 +270,10 @@ def run_regime(phi_name: str, amp: float, seeds: list[int], ambiguous: bool) -> 
             vis0 = {"t": np.arange(len(u_post) + 1), "true_modes": true_modes, "kept_preds": preds}
         print(
             f"  {phi_name:6s} s={s} | kept={row['n_kept']} (base={row['base_val_rmse']:.4f}, swap={row['swapped_val_rmse']:.4f}) "
-            f"| CRPS={crps:.4f} (ora={oracle_crps:.4f}) | U={row['union_cov90']:.1%} | R={row['recall']:.2f} P={row['precision']:.2f} Gap={row['max_gap']:.4f}"
+            f"| CRPS={crps:.4f} (ora={oracle_crps:.4f}) | U={row['union_cov90']:.1%} | confU={row['conf_union_cov90']:.1%}({row['conf_union_width90']:.2f}) | R={row['recall']:.2f} P={row['precision']:.2f} Gap={row['max_gap']:.4f}"
         )
 
-    keys = ["n_kept", "base_val_rmse", "swapped_val_rmse", "crps", "oracle_crps", "central_cov90", "central_width90", "union_cov90", "union_width90", "oracle_union_cov90", "oracle_union_width90", "recall", "precision", "max_gap"]
+    keys = ["n_kept", "base_val_rmse", "swapped_val_rmse", "crps", "oracle_crps", "central_cov90", "central_width90", "union_cov90", "union_width90", "conf_union_cov90", "conf_union_width90", "oracle_union_cov90", "oracle_union_width90", "recall", "precision", "max_gap"]
     agg = {k: float(np.mean([r[k] for r in runs])) for k in keys}
     if ambiguous and phi_name == "linear":
         agg["single_sensor_post_rmse"] = float(np.mean([r["single_sensor_post_rmse"] for r in runs]))
@@ -279,23 +291,23 @@ def main():
     res_path.write_text(json.dumps(out, indent=2), encoding="utf-8")
 
     fig_dir = ROOT / "results" / "figures"
-    _write_svg_trajs(fig_dir / "v09_01_swap_polish_linear.svg", "GhostSwap v0.9: Module-Swap-and-Polish Matches Both True Worlds!", vis_lin["t"], vis_lin["true_modes"], vis_lin["kept_preds"])
+    _write_svg_trajs(fig_dir / "06_swap_polish_trajectories.svg", "GhostSwap Swap-and-Polish Matches Both True Worlds!", vis_lin["t"], vis_lin["true_modes"], vis_lin["kept_preds"])
     _write_svg_bars(
-        fig_dir / "v09_02_evolution_to_oracle.svg",
-        "GhostSwap Linear Swap Progression: Union 90% Coverage (v0.6 → v0.9)",
+        fig_dir / "07_union_coverage_progression.svg",
+        "GhostSwap Linear Swap Progression: Union 90% Coverage",
         "Union 90% coverage (sharp ~0.06 width)",
-        ["v0.6 std_t", "v0.6 CF-Dis", "v0.7 lag_cf", "v0.8 mono_cf", "v0.9 Swap+Pol", "Oracle"],
-        [0.105, 0.066, 0.148, 0.305, lin["mean"]["union_cov90"], lin["mean"]["oracle_union_cov90"]],
-        ["#6c757d", "#e76f51", "#f4a261", "#457b9d", "#2a9d8f", "#264653"],
+        ["02 std_t", "02 CF-Dis", "03 lag_cf", "04 mono_cf", "05 Swap+Pol", "05 confU", "Oracle"],
+        [0.105, 0.066, 0.148, 0.305, lin["mean"]["union_cov90"], lin["mean"]["conf_union_cov90"], lin["mean"]["oracle_union_cov90"]],
+        ["#6c757d", "#e76f51", "#f4a261", "#457b9d", "#2a9d8f", "#1d3557", "#264653"],
         ref_y=0.90, ref_lbl="Target 90%",
     )
 
-    print("\n=== GHOSTSWAP v0.9 FINAL SUMMARY (tol_rmse = 0.06 — VERY strict!) ===")
+    print("\n=== GHOSTSWAP 05 FINAL SUMMARY (symmetric polish + conformalized union bands!) ===")
     for label, blk in [("AMBIGUOUS LINEAR (5 seeds)", lin), ("IDENTIFIABLE TANH amp=2.0 (3 seeds)", th), ("UNSEEN v/sqrt(1+v^2) amp=2.0 (3 seeds)", alg)]:
         m = blk["mean"]
         print(
             f"{label:38s} | kept={m['n_kept']:.2f} | CRPS={m['crps']:.4f} (ora {m['oracle_crps']:.4f}) "
-            f"| unionCov={m['union_cov90']:.1%}({m['union_width90']:.2f}) | R={m['recall']:.2f} P={m['precision']:.2f} Gap={m['max_gap']:.4f}"
+            f"| U={m['union_cov90']:.1%}({m['union_width90']:.2f}) | confU={m['conf_union_cov90']:.1%}({m['conf_union_width90']:.2f}) | R={m['recall']:.2f} P={m['precision']:.2f} Gap={m['max_gap']:.4f}"
         )
     print(f"\nSingle noisy sensor q(t) (SD=0.20) post-swap RMSE to truth (5 seeds avg): {lin['mean']['single_sensor_post_rmse']:.4f}")
     print(f"Saved: {res_path}")

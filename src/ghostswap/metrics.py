@@ -105,6 +105,40 @@ def union_interval_coverage(
     return coverage, float(np.mean(widths))
 
 
+def union_interval_coverage_radii(
+    mode_means: np.ndarray,
+    radii: np.ndarray | float,
+    target: np.ndarray,
+) -> tuple[float, float]:
+    """Conformalized union interval U_k [mu_k - r_k, mu_k + r_k] using per-mode pre-swap radii.
+
+    Unlike fixed sensor-noise half-width z*noise_sd (which ignores model approximation error
+    on nonlinear systems), passing each mode's held-out pre-swap split-conformal radius r_k
+    accounts for epistemic residual error honestly without peeking at post-swap data.
+    """
+    means = np.asarray(mode_means, dtype=np.float64)
+    tgt = np.asarray(target, dtype=np.float64)
+    k = means.shape[0]
+    r = np.full(k, float(radii), dtype=np.float64) if np.ndim(radii) == 0 else np.asarray(radii, dtype=np.float64)
+
+    covered_steps = np.any(np.abs(means - tgt[None, :]) <= r[:, None], axis=0)
+    coverage = float(np.mean(covered_steps))
+    widths = np.empty(means.shape[1], dtype=np.float64)
+    for t in range(means.shape[1]):
+        intervals = sorted((float(means[j, t] - r[j]), float(means[j, t] + r[j])) for j in range(k))
+        cur_lo, cur_hi = intervals[0]
+        total = 0.0
+        for lo, hi in intervals[1:]:
+            if lo <= cur_hi:
+                cur_hi = max(cur_hi, hi)
+            else:
+                total += cur_hi - cur_lo
+                cur_lo, cur_hi = lo, hi
+        total += cur_hi - cur_lo
+        widths[t] = total
+    return coverage, float(np.mean(widths))
+
+
 def min_mode_distance(
     pred_trajectory: np.ndarray,
     valid_candidates: np.ndarray,

@@ -1,0 +1,128 @@
+{
+  "benchmark": "GhostSwap 07 (RK4 continuous-time Neural ODE motor + damped load)",
+  "alias_max_diff": 1.1102230246251565e-16,
+  "hidden_motor_rmse": 0.4355777332350506,
+  "mean": {
+    "true_sep": 0.49644059160246806,
+    "cp_pre_cov90": 0.8475738396624473,
+    "cp_post_cov90": 0.5041152263374485,
+    "mlp_crps": 0.2759359054416631,
+    "single_crps": 0.19756173184394754,
+    "single_conf_ucov": 0.41358024691358025,
+    "single_rec": 0.5,
+    "ghostswap_kept": 2.0,
+    "ghostswap_crps": 0.10319860765546314,
+    "ghostswap_conf_ucov": 0.8127572016460904,
+    "ghostswap_conf_uwid": 0.06414416316533908,
+    "ghostswap_rec": 1.0,
+    "ghostswap_prec": 1.0,
+    "ghostswap_gap": 0.012239275669102002,
+    "oracle_crps": 0.1023342535005126,
+    "oracle_ucov": 0.911522633744856,
+    "oracle_uwid": 0.06431764197123814
+  },
+  "runs": [
+    {
+      "seed": 0,
+      "true_sep": 0.4919946647993452,
+      "cp_pre_cov90": 0.8259493670886077,
+      "cp_post_cov90": 0.49382716049382713,
+      "mlp_crps": 0.2731310767364324,
+      "single_crps": 0.1935512552546234,
+      "single_conf_ucov": 0.4074074074074074,
+      "single_rec": 0.5,
+      "ghostswap_kept": 2,
+      "ghostswap_crps": 0.10115283410756758,
+      "ghostswap_conf_ucov": 0.8395061728395061,
+      "ghostswap_conf_uwid": 0.06495643854777636,
+      "ghostswap_rec": 1.0,
+      "ghostswap_prec": 1.0,
+      "ghostswap_gap": 0.011271664250203572,
+      "oracle_crps": 0.10050552634679377,
+      "oracle_ucov": 0.9135802469135803,
+      "oracle_uwid": 0.06416777690394904,
+      "learned_taus": [
+        [
+          0.5507227182388306,
+          0.0801539346575737
+        ],
+        [
+          0.08012070506811142,
+          0.5507583022117615
+        ]
+      ],
+      "val_rmses": [
+        0.009864312586204498,
+        0.009854769190197659
+      ]
+    },
+    {
+      "seed": 1,
+      "true_sep": 0.4525940225438342,
+      "cp_pre_cov90": 0.8607594936708861,
+      "cp_post_cov90": 0.5432098765432098,
+      "mlp_crps": 0.24913102876789375,
+      "single_crps": 0.1766111386329767,
+      "single_conf_ucov": 0.4876543209876543,
+      "single_rec": 0.5,
+      "ghostswap_kept": 2,
+      "ghostswap_crps": 0.09255518937739705,
+      "ghostswap_conf_ucov": 0.8209876543209876,
+      "ghostswap_conf_uwid": 0.0631904602963596,
+      "ghostswap_rec": 1.0,
+      "ghostswap_prec": 1.0,
+      "ghostswap_gap": 0.011602623202668924,
+      "oracle_crps": 0.09175136745733722,
+      "oracle_ucov": 0.9074074074074074,
+      "oracle_uwid": 0.06393151580996145,
+      "learned_taus": [
+        [
+          0.08098576962947845,
+          0.5463738441467285
+        ],
+        [
+          0.5462168455123901,
+          0.08101123571395874
+        ]
+      ],
+      "val_rmses": [
+        0.01029066426134827,
+        0.01028995868478603
+      ]
+    },
+    {
+      "seed": 2,
+      "true_sep": 0.5447330874642247,
+      "cp_pre_cov90": 0.8560126582278481,
+      "cp_post_cov90": 0.47530864197530864,
+      "mlp_crps": 0.305545610820663,
+      "single_crps": 0.2225228016442426,
+      "single_conf_ucov": 0.345679012345679,
+      "single_rec": 0.5,
+      "ghostswap_kept": 2,
+      "ghostswap_crps": 0.1158877994814248,
+      "ghostswap_conf_ucov": 0.7777777777777778,
+      "ghostswap_conf_uwid": 0.0642855906518813,
+      "ghostswap_rec": 1.0,
+      "ghostswap_prec": 1.0,
+      "ghostswap_gap": 0.01384353955443351,
+      "oracle_crps": 0.11474586669740679,
+      "oracle_ucov": 0.9135802469135803,
+      "oracle_uwid": 0.06485363319980396,
+      "learned_taus": [
+        [
+          0.5487862825393677,
+          0.07995752990245819
+        ],
+        [
+          0.07996130734682083,
+          0.5488758683204651
+        ]
+      ],
+      "val_rmses": [
+        0.009836268543862445,
+        0.009826603574344374
+      ]
+    }
+  ]
+}

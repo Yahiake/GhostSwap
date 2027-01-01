@@ -1,0 +1,55 @@
+{
+  "benchmark": "GhostSwap 06 (n=4 O(n) Swap-and-Polish + Active 1-Sensor VOI)",
+  "true_poles": [
+    0.12,
+    0.33,
+    0.58,
+    0.81
+  ],
+  "new_pole": 0.05,
+  "noise_sd": 0.005,
+  "n_proposals": 4,
+  "total_permutations": 24,
+  "val_rmses": [
+    0.005034133174465977,
+    0.005081271732821962,
+    0.005083298181358037,
+    0.005085779948138035
+  ],
+  "n_kept": 4,
+  "base_learned_poles": [
+    0.8168463706970215,
+    0.528791606426239,
+    0.18546350300312042,
+    0.34892675280570984
+  ],
+  "recall": 1.0,
+  "precision": 1.0,
+  "max_gap": 0.011678458720747234,
+  "crps": 0.03655109451683909,
+  "oracle_crps": 0.035978437692228506,
+  "conf_union_cov90": 0.7663934426229508,
+  "conf_union_width90": 0.05154776339707037,
+  "active_sensor_voi": {
+    "wire_q0": {
+      "posterior_entropy_bits": 1.5766684879530408e-13,
+      "stage0_id_accuracy": 1.0,
+      "post_swap_map_rmse": 0.0
+    },
+    "wire_q1": {
+      "posterior_entropy_bits": 1.1708672970361251,
+      "stage0_id_accuracy": 0.465,
+      "post_swap_map_rmse": 0.08131415970990317
+    },
+    "wire_q2": {
+      "posterior_entropy_bits": 1.7692138008750817,
+      "stage0_id_accuracy": 0.345,
+      "post_swap_map_rmse": 0.11649819012971417
+    },
+    "no_sensor": {
+      "posterior_entropy_bits": 2.0,
+      "stage0_id_accuracy": 0.25,
+      "post_swap_map_rmse": 0.0995879532573086
+    }
+  }
+}

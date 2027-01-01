@@ -188,12 +188,28 @@ Four tests pass:
 - **Unseen `v/sqrt(1+v^2)` (`amp=2.0`, 3 seeds):** `mono_lag_cfdis` drops CRPS `0.1076 → 0.0396`, Gap `0.108 → 0.033`, Recall `0.33 → 1.00` (`P=0.50`).
 - **Key diagnosis:** Equivalent decompositions `(0.20, 0.88)` and `(0.88, 0.20)` are *disconnected valleys* separated by a high-MSE barrier, so local gradient repulsion trapped inside $\Theta^\varepsilon$ cannot reliably tunnel between them.
 
-## E009 — Module-Swap-and-Polish (`experiments/05_swap_and_polish.py`)
+## E009 — Module-Swap-and-Polish, symmetric polish + conformalized union bands (`experiments/05_swap_and_polish.py`)
 
-- Fits one parsimonious modular model `(M_0, M_1)`, **permutes learned neural modules directly `(M_1, M_0)`** to jump straight across the barrier, polishes on pre-swap data only, and applies a strict relative pre-swap $\varepsilon$-filter (`val_RMSE <= 1.35 * best_val_RMSE`).
-- **Strict `tol_rmse = 0.06` across all 3 regimes:**
-  - **Ambiguous linear (5 seeds):** `kept=1.80`, **`CRPS=0.1473` (oracle `0.1233`)**, **`unionCov=72.1%` (w `0.06`)**, **`R=0.90, P=1.00`**, `Gap=0.1247`. Four of five seeds hit **`R=1.00, P=1.00`** (`s=1,4` hit `CRPS=0.1279/0.1278` and `0.1412/0.1411` with `90.2%/91.0%` union cov!). Seed `0` dropped `base` (`0.0165` vs `0.0100`).
-  - **Identifiable `tanh` (`amp=2.0`, 3 seeds):** `kept=1.33`, `CRPS=0.0499`, `unionCov=37.7%`, **`R=1.00, P=0.83, Gap=0.0365`**.
-  - **Unseen `v/sqrt(1+v^2)` (`amp=2.0`, 3 seeds):** **`kept=1.00` (3/3 exact!)**, `CRPS=0.0213`, `unionCov=43.2%`, **`R=1.00, P=1.00, Gap=0.0292`**.
-  - **Single noisy internal sensor `q(t)` (`SD=0.20`, 5 seeds avg):** selects the true hypothesis with **post-swap RMSE = `0.0008`**.
-- **Remaining honest gaps:** polish `base` equally (fixes linear seed `0`), calibrate epistemic residual width for nonlinear `unionCov` (`38–43% → ~90%`), and generalize beyond homogeneous 2-stage swaps.
+- Symmetric polish applied equally to `base` and `swapped`; per-mode split-conformal radii computed strictly from held-out pre-swap validation residuals.
+- **Ambiguous linear (5 seeds, `tol = 0.06`):** `kept = 2.00` on all 5/5 seeds, `CRPS = 0.1234` (oracle `0.1233`), `unionCov = 90.7%` (w `0.06`), `confUnionCov = 90.8%` (w `0.07`), `R = 1.00, P = 1.00, Gap = 0.0030`.
+- **Identifiable `tanh` (`amp = 2.0`, 3 seeds):** `kept = 1.33`, `CRPS = 0.0556` (oracle `0.0056`), `unionCov = 43.2%`, `confUnionCov = 70.5%` (w `0.10`), `R = 1.00, P = 0.83, Gap = 0.0332`.
+- **Unseen $v/\sqrt{1+v^2}$ (`amp = 2.0`, 3 seeds):** `kept = 1.33`, `CRPS = 0.0600` (oracle `0.0057`), `unionCov = 38.3%`, `confUnionCov = 71.6%` (w `0.10`), `R = 1.00, P = 0.83, Gap = 0.0349`.
+- **Single noisy internal sensor `q(t)` (`SD = 0.20`, 5 seeds avg):** post-swap RMSE `0.0009`.
+
+## E010 — Scaling to `n = 4` stages with `O(n)` swaps + Active 1-Sensor Placement (`experiments/06_multistage_and_active_sensor.py`)
+
+- 4-stage cascade `(0.12, 0.33, 0.58, 0.81)` (24 total permutations), replace stage 0 with `0.05`, `noise = 0.005`.
+- Only `4` swap proposals (moving each learned module into slot 0) instead of `24`: base learned poles `[0.817, 0.529, 0.185, 0.349]` (`val RMSE = 0.0052`), swapped val RMSEs `[0.0050, 0.0051, 0.0051, 0.0051]`, `kept = 4/4`.
+- Post-swap (`tol = 0.06`): `R = 1.00, P = 1.00, MaxGap = 0.0117, CRPS = 0.0366` (oracle `0.0360`), `confUnionCov = 76.6%` (w `0.052`).
+- Active 1-sensor placement (`SD = 0.30`, 200 trials): `no_sensor` (`2.000` bits, `25.0%` acc, `RMSE = 0.0996`), `wire_q2` (`1.769` bits, `34.5%`, `0.1165`), `wire_q1` (`1.171` bits, `46.5%`, `0.0813`), `wire_q0` (**`0.000` bits, `100.0%`, `0.0000`**).
+
+## E011 — Continuous-time RK4 Motor + Load Physics (`experiments/07_two_inertia_physics.py`)
+
+- Continuous-time motor + damped load ODE integrated with RK4 (`dt = 0.05 s`), `(0.08, 0.55)` vs `(0.55, 0.08)` (`max diff = 1.110e-16`, hidden motor RMSE `0.4356`). Replace motor with `tau_m = 0.02 s`.
+- **Audit note:** First draft used a 1-step-delayed discrete module and failed (`Gap = 0.57`) due to relative-degree mismatch against continuous-time RK4 coupling. Replacing it with a continuous-time `NeuralODEStage` integrated with RK4 resolved the mismatch completely.
+- **3-seed average:**
+  - Recovered `taus`: `[(0.08, 0.55), (0.55, 0.08)]` accurately on all 3/3 seeds.
+  - Split conformal: `84.8% -> 50.4%`.
+  - Black-box MLP ensemble: `CRPS = 0.2759`.
+  - Single-module baseline: `CRPS = 0.1976`, `confUnionCov = 41.4%`, `R = 0.50`.
+  - GhostSwap: `CRPS = 0.1032` (oracle `0.1023`), `confUnionCov = 81.3%` (w `0.06`), `R = 1.00, P = 1.00, Gap = 0.0122`.

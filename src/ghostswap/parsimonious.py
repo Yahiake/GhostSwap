@@ -312,3 +312,51 @@ def predict_parsimonious_post_swap(
         y_post = h.rollout_plant_with_actuator_trace(q_new, x0=x0)
         preds.append(y_post[0].cpu().numpy().astype(np.float64))
     return np.asarray(preds, dtype=np.float64)
+
+
+class NStageParsimoniousCascade(nn.Module):
+    """General n-stage cascade of learned monotonic-parsimonious modules (no equations given)."""
+
+    def __init__(self, n_stages: int = 4, init_logits: list[float] | None = None, width: int = 8):
+        super().__init__()
+        self.n_stages = n_stages
+        logits = [0.0] * n_stages if init_logits is None else init_logits
+        self.stages = nn.ModuleList([
+            ParsimoniousStage(init_pole_logit=float(l), width=width) for l in logits
+        ])
+
+    def rollout_full(self, u: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        """Returns (output_y: (B, T+1), all_states: (B, n_stages, T+1))."""
+        B, T = u.shape
+        n = self.n_stages
+        s = [torch.zeros(B, device=u.device, dtype=u.dtype) for _ in range(n)]
+        hist = [torch.stack(s, dim=1)]
+        for t in range(T):
+            s_new = [self.stages[0](s[0], u[:, t])]
+            for j in range(1, n):
+                s_new.append(self.stages[j](s[j], s[j - 1]))
+            s = s_new
+            hist.append(torch.stack(s, dim=1))
+        states = torch.stack(hist, dim=2)  # (B, n_stages, T+1)
+        return states[:, -1, :], states
+
+    def rollout_with_replaced_stage0(self, alpha_new: float, u_post: torch.Tensor, init_states: torch.Tensor | None = None) -> torch.Tensor:
+        """Replace stage 0 with a known linear pole alpha_new and roll out the remaining learned stages."""
+        B, T = u_post.shape
+        n = self.n_stages
+        if init_states is not None:
+            s = [init_states[:, j] for j in range(n)]
+        else:
+            s = [torch.zeros(B, device=u_post.device, dtype=u_post.dtype) for _ in range(n)]
+        ys = [s[-1]]
+        for t in range(T):
+            s_new = [alpha_new * s[0] + (1.0 - alpha_new) * u_post[:, t]]
+            for j in range(1, n):
+                s_new.append(self.stages[j](s[j], s[j - 1]))
+            s = s_new
+            ys.append(s[-1])
+        return torch.stack(ys, dim=1)
+
+    @property
+    def poles(self) -> list[float]:
+        return [float(st.pole.detach().cpu()) for st in self.stages]
