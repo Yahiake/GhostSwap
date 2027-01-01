@@ -21,7 +21,7 @@ GhostSwap studies how to recover the set of physically consistent post-swap futu
 For homogeneous cascades (`05`–`07`), each component is a parsimonious monotonic stage — a scalar time constant plus a strictly increasing 1D input map with unit small-signal gain and an identity-deviation penalty:
 
 $$
-s_{t+1} = \alpha s_t + (1 - \alpha)\\phi(v_t) \qquad \phi(0) = 0, \qquad \phi'(0) = 1
+s_{t+1} = \alpha s_t + (1 - \alpha)\\phi(v_t), \qquad \phi(0) = 0, \qquad \phi'(0) = 1
 $$
 
 Local gradient repulsion either expands into fake internal cancellations on unconstrained networks (`02`–`03`) or gets trapped by disconnected valleys (`04`). `Swap-and-Polish` avoids both:
