@@ -84,6 +84,7 @@ Scripts write JSON outputs to `results/` and dependency-free SVG charts to `resu
 - `tests/` — 16 unit tests covering equivalence checks, metrics, filters, Lagrangian bounds, and `Swap-and-Polish`.
 - `results/` — JSON logs and SVG figures.
 - `notebooks/walkthrough.ipynb` — interactive walkthrough.
+- `paper/` — LaTeX workshop draft (`main.tex`), BibTeX references (`refs.bib`), and compile notes.
 - `docs/` — [`charter.md`](docs/charter.md), [`status.md`](docs/status.md), [`experiments.md`](docs/experiments.md), [`literature.md`](docs/literature.md), [`decisions.md`](docs/decisions.md).
 
 ## Prior work
