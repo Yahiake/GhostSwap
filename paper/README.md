@@ -4,7 +4,7 @@ This directory contains an Overleaf- and arXiv-ready LaTeX draft (`main.tex` and
 
 ## Compiling
 
-No local TeX compiler was required to generate the draft. To compile locally or on Overleaf:
+Pre-exported vector PDFs live in `paper/figures/` (regenerated from `../results/figures/` via `python paper/export_pdfs.py`). To compile locally or on Overleaf:
 
 ```bash
 pdflatex main
@@ -14,6 +14,5 @@ pdflatex main
 ```
 
 Before submitting publicly:
-1. Replace `\author{Anonymous Submission}` in `main.tex` with final author details (or keep anonymous for double-blind review).
-2. Optionally convert SVGs from `../results/figures/` to PDF (e.g., `rsvg-convert -f pdf` or Inkscape) and embed them via `\includegraphics`.
-3. Double-check `refs.bib` entries for any conference camera-ready updates.
+1. Confirm the `\author{Yahia KEMARI}` line in `main.tex` (and add affiliation/email if required by the venue, or anonymize for double-blind review).
+2. Double-check `refs.bib` entries for any conference camera-ready updates.

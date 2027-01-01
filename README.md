@@ -47,17 +47,22 @@ All benchmarks use disjoint train / validation-calibration / test splits and rep
 | `07_two_inertia_physics.py` | RK4 motor + load ODE (3 seeds) | 0.1032 *(0.1023)* | 81.3% *(0.06)* | 1.00 / 1.00 | 0.0122 |
 | `08_robot_pendulum_swap.py` | Servo-pendulum, gentle ~10 deg (10 seeds) | 0.0986 *(0.0981)* | 77.9% *(0.05)* | 1.00 / 1.00 | 0.0096 |
 | `08_robot_pendulum_swap.py` | Servo-pendulum, vigorous ~93 deg (10 seeds) | 0.0029 *(0.0029)* | 91.1% *(0.02)* | 1.00 / 1.00 | 0.0004 |
+| `09_flexible_joint_robot.py` | Flex-joint arm, horiz. `mgl=0` (10 seeds) | 0.6858 *(0.6680)* | 59.9% *(0.05)* | 0.90 / 0.90 | 0.0929 |
+| `09_flexible_joint_robot.py` | Flex-joint arm, vert. `mgl=0.5` (10 seeds) | 0.0065 *(0.0047)* | 77.3% *(0.03)* | 1.00 / 1.00 | 0.0065 |
 
 Key baselines and negative results on the same splits:
 
 - **Conformal collapse (`02`, `07`, `08`):** Split conformal drops from 91.1% to 42.4% (1-step) and from 87.2% to 47.4% (rollout) on the 2-stage linear swap, from 84.8% to 50.4% on the RK4 motor-load drive, and from 84.2% to 30.7% on the gentle servo-pendulum (10 seeds).
 - **Metric trap (`02`, `03`):** Naive counterfactual disagreement (`CF-Dis`) appears to raise central 90% coverage from 9.7% to 59.5%, yet scores 6.6% union coverage and 0.00 / 0.00 recall/precision. Adding noise-floor training and an augmented-Lagrangian constraint (`03`) prevents fit collapse but still trails wide random initialization due to epsilon-set bloat.
 - **Root-exchange vs. random multi-start (`08`, 10 seeds):** On the gentle servo-pendulum, GhostSwap (`O(n) = 3` proposals) recovers `3.00 +/- 0.00` unique modes on every seed (`R = 1.00`, `CRPS = 0.0986 +/- 0.0127`), whereas 9-start brute-force random multi-start drops to `R = 0.73` (`CRPS = 0.1125`). On vigorous swings, GhostSwap recovers `1.00 +/- 0.00` unique mode (`R = 1.00`, `CRPS = 0.0029 +/- 0.0001`), vs. `R = 0.80` (`CRPS = 0.0284`) for 9-start multi-start and `0.9128` for the MLP ensemble.
+- **Bidirectional flexible-joint arm (`09`, 10 seeds):** Under horizontal free-space operation (`mgl = 0`), swapping motor and link inertia/damping leaves `theta_L(t)` identical to `1.22e-15 rad` (hidden motor RMSE `0.171 rad`). With datasheet coupling `(k_s, d_s)`, GhostSwap recovers `2.00 +/- 0.00` modes (`CRPS = 0.6858 +/- 0.2426` vs. oracle `0.6680`, MLP `2.2080`; split conformal drops `88.0% -> 58.6%`). Adding one noisy motor-side encoder (`SD = 0.05 rad`) drops post-swap RMSE to `0.0044 rad`. Vertical gravity (`mgl = 0.5`) breaks symmetry, collapsing 10/10 seeds to `1.00 +/- 0.00` mode (`CRPS = 0.0065` vs. oracle `0.0047`).
 - **Active single-sensor placement (`06`):** One noisy sensor (`SD = 0.30`, 200 trials) placed on the output of the replaced stage (`q0`) reduces post-swap MAP RMSE to `0.0000` (100% accuracy), compared to `0.0813` (`q1`), `0.1165` (`q2`), and `0.0996` (no sensor).
 
 ![Swap-and-Polish post-swap trajectories](results/figures/06_swap_polish_trajectories.svg)
 
 ![Nonlinear servo-pendulum gentle vs vigorous regimes](results/figures/10_robot_pendulum_swap.svg)
+
+![Bidirectional 4-state flexible-joint robot arm](results/figures/11_flexible_joint_robot.svg)
 
 ![Active single-sensor placement on a 4-stage cascade](results/figures/08_active_sensor_voi.svg)
 
@@ -80,11 +85,11 @@ Scripts write JSON outputs to `results/` and dependency-free SVG charts to `resu
 ## Repository layout
 
 - `src/ghostswap/` — cascades, sys-ID, baselines, Lagrangian solver, parsimonious stages, metrics.
-- `experiments/` — numbered scripts `01` through `08` from classical sys-ID to nonlinear servo-pendulum.
+- `experiments/` — numbered scripts `01` through `09` from classical sys-ID to bidirectional flexible-joint robotics.
 - `tests/` — 16 unit tests covering equivalence checks, metrics, filters, Lagrangian bounds, and `Swap-and-Polish`.
 - `results/` — JSON logs and SVG figures.
 - `notebooks/walkthrough.ipynb` — interactive walkthrough.
-- `paper/` — LaTeX workshop draft (`main.tex`), BibTeX references (`refs.bib`), and compile notes.
+- `paper/` — LaTeX workshop draft (`main.tex`), BibTeX references (`refs.bib`), vector PDF figures (`figures/`), and compile notes.
 - `docs/` — [`charter.md`](docs/charter.md), [`status.md`](docs/status.md), [`experiments.md`](docs/experiments.md), [`literature.md`](docs/literature.md), [`decisions.md`](docs/decisions.md).
 
 ## Prior work

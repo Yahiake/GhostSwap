@@ -11,14 +11,14 @@
 \hypersetup{colorlinks=true,linkcolor=black,citecolor=blue,urlcolor=blue}
 
 \title{GhostSwap: Multimodal Uncertainty and Equivalence-Class Discovery Under Hidden Component Replacement}
-\author{Anonymous Submission}
+\author{Yahia KEMARI}
 \date{January 2027}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Learned world models, deep ensembles, and conformal predictors are typically evaluated under fixed dynamics or policy-induced covariate shift. When a single named internal component of a physical system is replaced, a qualitatively different failure occurs: distinct internal factorizations can produce identical pre-swap input--output trajectories ($w(X)=1$), yet diverge sharply after replacement ($P(Y\mid X)\neq Q(Y\mid X)$). We formulate this hidden component-replacement problem, analyze why standard uncertainty methods break on it, and identify a metric trap in which central predictive intervals mask counterfactual reward hacking. Using controlled ablations, we isolate two failure modes of local gradient-based disagreement (Rashomon-set bloat and disconnected loss valleys). We then evaluate a simple $O(n)$ barrier-jumping baseline, \emph{Swap-and-Polish}, paired with pre-swap $\varepsilon$-filtering and conformalized per-mode union bands. Across 2-stage linear and nonlinear cascades, a 4-stage cascade with active single-sensor placement, a continuous-time motor--load drive, and a 3-state nonlinear servo-pendulum (10 seeds), Swap-and-Polish closely tracks the oracle predictive distribution without access to true parameters or post-swap observations.
+Learned world models, deep ensembles, and conformal predictors are typically evaluated under fixed dynamics or policy-induced covariate shift. When a single named internal component of a physical system is replaced, a qualitatively different failure occurs: distinct internal factorizations can produce identical pre-swap input--output trajectories ($w(X)=1$), yet diverge sharply after replacement ($P(Y\mid X)\neq Q(Y\mid X)$). We formulate this hidden component-replacement problem, analyze why standard uncertainty methods break on it, and identify a metric trap in which central predictive intervals mask counterfactual reward hacking. Using controlled ablations, we isolate two failure modes of local gradient-based disagreement (Rashomon-set bloat and disconnected loss valleys). We then evaluate a simple $O(n)$ barrier-jumping baseline, \emph{Swap-and-Polish}, paired with pre-swap $\varepsilon$-filtering and conformalized per-mode union bands. Across 2-stage linear and nonlinear cascades, a 4-stage cascade with active single-sensor placement, a continuous-time motor--load drive, a 3-state nonlinear servo-pendulum (10 seeds), and a 4-state bidirectional flexible-joint robot arm (10 seeds), Swap-and-Polish closely tracks the oracle predictive distribution without access to true parameters or post-swap observations. We also characterize two practical identifiability effects: saturation-scale aliasing below sensor noise in flexible 2-stage Hammerstein cascades, and a 1D continuous gauge manifold in a 6-parameter flexible-joint transfer function.
 \end{abstract}
 
 \section{Introduction}
@@ -27,12 +27,19 @@ World models trained from passive input--output observations often achieve stron
 
 Recent work addresses modular reuse across environments \citep{lei2023vcd,lei2024comet,zhang2026bricks}, directional mechanism consistency under shifted actions \citep{zhang2026mechanism}, planning sufficiency \citep{wei2026distinguish}, faithful latent dynamics up to affine coordinate transforms \citep{schmidt2026world2vec}, and conformal calibration under policy shift \citep{mittal2026calibrated}. However, a gap remains at their intersection: \emph{how should a learned dynamical model discover and calibrate multimodal uncertainty over distinct internal decompositions when the pre-swap input distribution is unchanged ($w(X)=1$) yet replacing a named component alters the conditional dynamics ($P(Y\mid X)\neq Q(Y\mid X)$)?}
 
-This paper contributes a focused problem study, evaluation diagnostic, empirical failure analysis, and simple baseline:
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_problem.pdf}
+\caption{Overview of hidden component-replacement ambiguity. Two distinct internal decompositions share identical pre-swap input--output behavior ($w(X)=1$), yet diverge after replacing a single named component ($P(Y\mid X)\neq Q(Y\mid X)$).}
+\label{fig:problem}
+\end{figure}
+
+This paper contributes a focused problem study, evaluation diagnostic, empirical failure analysis, and simple baseline (Figure~\ref{fig:problem}):
 \begin{enumerate}
   \item \textbf{Problem framing and link to prior theory.} We formalize hidden component-replacement ambiguity using $\varepsilon$-optimal (Rashomon) sets and document its boundary relative to both modern world-model literature and classical control, fault-diagnosis, and identifiability theory.
-  \item \textbf{Empirical failure modes and metric trap.} On strict 4-way disjoint splits, split conformal coverage drops by 39--54 percentage points post-swap. We show that central $[5\%,95\%]$ intervals mask counterfactual reward hacking ($59.5\%$ central vs.\ $6.6\%$ union coverage, $0.00/0.00$ mode recall/precision), and propose per-mode conformalized union intervals evaluated jointly with mode recall/precision and CRPS.
+  \item \textbf{Empirical failure modes and metric trap.} On strict 4-way disjoint splits, split conformal coverage drops by 29--54 percentage points post-swap on ambiguous benchmarks (and 7--24 points on identifiable controls). We show that central $[5\%,95\%]$ intervals mask counterfactual reward hacking ($59.5\%$ central vs.\ $6.6\%$ union coverage, $0.00/0.00$ mode recall/precision), and propose per-mode conformalized union intervals evaluated jointly with mode recall/precision and CRPS.
   \item \textbf{Why local disagreement fails.} Even with noise-floor optimization and augmented-Lagrangian $\varepsilon$-constraints, gradient-based counterfactual disagreement fails due to \emph{Rashomon-set bloat} in unconstrained neural modules and \emph{disconnected loss valleys} once parsimony is restored.
-  \item \textbf{$O(n)$ Swap-and-Polish and sensor placement.} Directly permuting learned homogeneous modules (or reassigning linearized characteristic roots for heterogeneous systems) crosses loss barriers with $O(n)$ proposals instead of $O(n!)$, matching oracle CRPS across 2-stage, 4-stage, RK4 motor--load, and 3-state nonlinear servo-pendulum benchmarks. In the 4-stage cascade, placing one noisy internal sensor on the replaced stage's output reduces post-swap RMSE to $0.0000$, versus $0.0813$--$0.1165$ downstream.
+  \item \textbf{$O(n)$ Swap-and-Polish, bidirectional coupling, and sensor placement.} Directly permuting learned homogeneous modules, reassigning linearized characteristic roots, or swapping bidirectionally coupled inertia pairs crosses loss barriers without $O(n!)$ search, tracking oracle CRPS across 2-stage, 4-stage, RK4 motor--load, 3-state nonlinear servo-pendulum, and 4-state bidirectional flexible-joint benchmarks. In the 4-stage cascade, one noisy sensor on the replaced stage's output reduces post-swap RMSE to $0.0000$ (vs.\ $0.0813$--$0.1165$ downstream); on the flexible-joint arm, one noisy motor-side encoder reduces post-swap RMSE to $0.0044$\,rad.
 \end{enumerate}
 
 We explicitly avoid claiming novelty for linear time-invariant (LTI) cascade commutativity, Rashomon sets, split conformal prediction, profile likelihood, unfalsified control, or active fault diagnosis. All code, tests, JSON logs, and scripts are reproducible.
@@ -87,7 +94,7 @@ Because equivalent factorizations form disconnected valleys in parameter space, 
 
 \section{Experiments}
 
-All neural and physics benchmarks (\texttt{02}--\texttt{08}) use strict disjoint splits for training, validation/conformal calibration, pre-swap testing, and post-swap evaluation.
+All neural and physics benchmarks (\texttt{02}--\texttt{09}) use strict disjoint splits for training, validation/conformal calibration, pre-swap testing, and post-swap evaluation. Full hyperparameters and split sizes are summarized in Appendix~\ref{app:repro}.
 
 \subsection{Classical Control and Replacement Sufficiency (\texttt{01})}
 On a DC-normalized 4-stage linear cascade (poles $0.12, 0.33, 0.58, 0.81$; replace stage $0$ with $0.05$; $\sigma=0.01$; state carried over), non-oracle output-error (OE) system identification (unknown poles and estimated gain) recovers poles $[0.147, 0.288, 0.600, 0.806]$ (MAE $0.0233$) and noise SD $0.0100$, achieving post-swap CRPS $0.0490$ (oracle $0.0487$; 90\% coverage $85.1\%$ vs.\ $90.2\%$), whereas a 5-seed MLP ensemble achieves CRPS $0.1483$ and $12.9\%$ coverage. Thus, small known-equation linear systems are already solved by classical system identification.
@@ -126,11 +133,11 @@ Table~\ref{tab:negative} exposes two key findings. First, naive counterfactual d
 
 Introducing parsimonious monotonic stages (\texttt{04}) reduces this bloat: on linear swaps (5 seeds), CRPS improves from $0.2047$ to $0.1710$ and max gap drops from $0.340$ to $0.218$; on identifiable $\tanh$ and unseen algebraic saturation $v/\sqrt{1+v^2}$ (amp $2.0$, 3 seeds), recall rises from $0.33$ to $1.00$ with gap $0.033$. However, local gradient repulsion still stalls at $R=0.50$ on ambiguous linear swaps because $(0.20,0.88)$ and $(0.88,0.20)$ occupy disconnected loss valleys.
 
-\subsection{Swap-and-Polish Across Homogeneous, Multi-Stage, and Physics Benchmarks (\texttt{05}--\texttt{08})}
+\subsection{Swap-and-Polish Across Homogeneous, Multi-Stage, and Physics Benchmarks (\texttt{05}--\texttt{09})}
 
 \begin{table}[t]
 \centering
-\caption{Swap-and-Polish summary across experiments \texttt{05}--\texttt{08}. No true parameters or post-swap observations are supplied to the learner. \texttt{08} reports mean $\pm$ 95\% CI over 10 seeds with basin deduplication.}
+\caption{Swap-and-Polish summary across experiments \texttt{05}--\texttt{09}. No true parameters or post-swap observations are supplied to the learner. Experiments \texttt{08} and \texttt{09} report mean $\pm$ 95\% CI over 10 seeds with basin deduplication.}
 \label{tab:main}
 \small
 \begin{tabular}{llccccc}
@@ -144,12 +151,23 @@ Exp. & Benchmark & Kept & CRPS (oracle) & Union Cov90 (w) & R / P & Max Gap \\
 \texttt{07} & RK4 motor--load ODE (3 seeds) & 2.00 & 0.1032 (0.1023) & 81.3\% (0.06) & 1.00 / 1.00 & 0.0122 \\
 \texttt{08} & Pendulum, gentle $\sim$10$^\circ$ (10 seeds) & $3.00\pm0.00$ & $0.0986\pm0.0127$ (0.0981) & $77.9\pm5.5\%$ (0.05) & 1.00 / 1.00 & 0.0096 \\
 \texttt{08} & Pendulum, vigorous $\sim$93$^\circ$ (10 seeds) & $1.00\pm0.00$ & $0.0029\pm0.0001$ (0.0029) & $91.1\pm1.3\%$ (0.02) & 1.00 / 1.00 & 0.0004 \\
+\texttt{09} & Flex-joint, horiz.\ $mgl=0$ (10 seeds) & $2.00\pm0.00$ & $0.6858\pm0.2426$ (0.6680) & $59.9\pm10.8\%$ (0.05) & 0.90 / 0.90 & 0.0929 \\
+\texttt{09} & Flex-joint, vert.\ $mgl=0.5$ (10 seeds) & $1.00\pm0.00$ & $0.0065\pm0.0015$ (0.0047) & $77.3\pm8.4\%$ (0.03) & 1.00 / 1.00 & 0.0065 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Homogeneous cascades (\texttt{05}).}
-Symmetric polishing recovers both linear modes on 5/5 seeds, matching oracle CRPS to $0.0001$ with $90.8\%$ conformalized union coverage at width $0.065$ (vs.\ $0.505$ central width). One noisy internal sensor on $q(t)$ ($\mathrm{SD}=0.20$) selects the true hypothesis with mean post-swap RMSE $0.0009$. On identifiable $\tanh$ and unseen algebraic saturation $v/\sqrt{1+v^2}$, conformalized union bands raise coverage from $43.2\%/38.3\%$ (fixed sensor-noise band) to $70.5\%/71.6\%$; one of three seeds retains a suboptimal second mode ($P=0.83$).
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/fig_swap_polish.pdf}
+\caption{Post-swap trajectories on the 2-stage linear cascade (\texttt{05}). Swap-and-Polish recovers both true modes without post-swap observations or true pole values.}
+\label{fig:swap_polish}
+\end{figure}
+
+\paragraph{Homogeneous cascades and saturation-scale aliasing (\texttt{05}).}
+Symmetric polishing recovers both linear modes on 5/5 seeds (Figure~\ref{fig:swap_polish}), matching oracle CRPS to $0.0001$ with $90.8\%$ conformalized union coverage at width $0.065$ (vs.\ $0.505$ central width). One noisy internal sensor on $q(t)$ ($\mathrm{SD}=0.20$) selects the true hypothesis with mean post-swap RMSE $0.0009$. On $\tanh$ and unseen algebraic saturation $v/\sqrt{1+v^2}$ ($\mathrm{amp}=2.0$, $\sigma=0.01$), conformalized union bands raise coverage from $43.2\%/38.3\%$ (fixed sensor-noise band) to $70.5\%/71.6\%$, while one of three seeds retains a second mode ($P=0.83$).
+
+A follow-up identifiability check explains this residual behavior. First, replacing stage $0$ with a faster pole ($0.20\to0.05$) shifts the internal signal amplitude entering stage $1$'s nonlinearity ($\mathrm{std}(q)$ rises from $0.632$ to $0.757$ for $\tanh$, and $0.609$ to $0.700$ for algebraic saturation). Second, fitting the \emph{wrong} pole order $(0.88, 0.17)$ with exact noiseless nonlinear least squares reveals that rescaling saturation sharpness $\phi(sv)/s$ achieves noiseless bias RMSE $0.0060$ ($\tanh$, $s=[1.24,0.85]$) and $0.0056$ (algebraic saturation, $s=[1.32,0.73]$) even under an \emph{exact} $\phi'(0)=1$ constraint---and $0.0049$ when gain and slope are free ($c_1s_1=0.77, c_2s_2=1.18$). Both lie strictly below the $\sigma=0.010$ sensor noise floor (unlike fixed-shape unit-gain $\tanh$, whose wrong-order error is $0.0188$). Thus, a flexible Hammerstein class remains \emph{practically} nearly two-mode at $\mathrm{amp}=2.0$, $\sigma=0.01$; stronger excitation or lower noise is needed to guarantee single-mode uniqueness without fixing the exact functional form.
 
 \paragraph{Four-stage scaling and active single-sensor placement (\texttt{06}).}
 For the 4-stage cascade $(0.12, 0.33, 0.58, 0.81)$ ($\sigma=0.005$), only $n=4$ swap proposals are evaluated instead of $4!=24$. The base model learns poles $[0.817, 0.529, 0.185, 0.349]$; all four swaps pass pre-swap filtering ($0.0050$--$0.0051$) with $R=1.00$, $P=1.00$, max gap $0.0117$, and CRPS $0.0366$ (oracle $0.0360$). Over 200 Monte Carlo trials with one noisy sensor ($\mathrm{SD}=0.30$), instrumenting the replaced stage's output $q_0$ reduces posterior entropy to $0.000$ bits ($100.0\%$ accuracy, post-swap RMSE $0.0000$), versus $q_1$ ($1.171$ bits, $46.5\%$, $0.0813$), $q_2$ ($1.769$ bits, $34.5\%$, $0.1165$), and no sensor ($2.000$ bits, $25.0\%$, $0.0996$).
@@ -157,22 +175,78 @@ For the 4-stage cascade $(0.12, 0.33, 0.58, 0.81)$ ($\sigma=0.005$), only $n=4$ 
 \paragraph{Continuous-time RK4 motor--load drive (\texttt{07}).}
 Two continuous-time first-order stages ($\tau_m, \tau_L$) share identical load velocity traces (max difference $1.11\times 10^{-16}$, hidden motor RMSE $0.4356$) for $(0.08, 0.55)$ and $(0.55, 0.08)$. Replacing the motor with $\tau_m=0.02$\,s separates modes by $0.496$ RMS. Using continuous-time RK4 Neural ODE stages (fixing a relative-degree mismatch observed with 1-step-delayed discrete stages), GhostSwap recovers both true time constants on 3/3 seeds (CRPS $0.1032$ vs.\ oracle $0.1023$, $R=P=1.00$), outperforming split conformal ($84.8\%\to 50.4\%$), a single-module baseline (CRPS $0.1976$, $R=0.50$), and an MLP ensemble (CRPS $0.2759$).
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_pendulum.pdf}
+\caption{3-state nonlinear servo-pendulum (\texttt{08}). Gentle swings ($\sim10^\circ$) keep all three worlds aliased below sensor noise; vigorous swings ($\sim93^\circ$) break symmetry via $\sin\theta$ and collapse GhostSwap to World~A.}
+\label{fig:pendulum}
+\end{figure}
+
 \paragraph{Heterogeneous 3-state nonlinear servo-pendulum (\texttt{08}).}
 A first-order actuator ($\tau_a \dot{q}=-q+u$) drives a damped rigid-body pendulum ($\ddot{\theta}=-\omega_n^2\sin\theta - \gamma\dot{\theta} + \omega_n^2 q$), integrated with RK4 ($\Delta t = 0.05$\,s) under correlated OU torques. Small-angle roots $(0.5, 2.0, 6.0)$ yield three distinct robots: $A=(1/6, 2.5, 1.0)$, $B=(1/2, 6.5, 3.0)$, and $C=(2.0, 8.0, 12.0)$. Under gentle swings ($\sim 10^\circ$), outputs differ by $\le 0.00019$\,rad (below sensor noise $\sigma=0.005$\,rad); under vigorous swings ($\sim 93^\circ$), gravity $\sin\theta$ separates $A$--$B$ by $0.039$\,rad and $A$--$C$ by $4.305$\,rad.
 
-Replacing the motor with $\tau_a^{\mathrm{new}}=0.04$\,s across 10 seeds, $O(n)=3$ characteristic-root reassignments with deduplication achieve perfect mode recovery in both regimes (Table~\ref{tab:main}). On gentle swings, split conformal drops from $84.2\%$ to $30.7\%$, MLP scores CRPS $0.3918$, and 9-start brute-force random multi-start (\texttt{ms9}, $\sim 3\times$ more fits) drops to $R=0.73$ (CRPS $0.1125$). On vigorous swings, GhostSwap collapses all 10/10 seeds to exactly $1.00$ unique mode (CRPS $0.0029\pm0.0001$ vs.\ oracle $0.0029$, \texttt{ms9} $0.0284$ at $R=0.80$, MLP $0.9128$).
+Replacing the motor with $\tau_a^{\mathrm{new}}=0.04$\,s across 10 seeds, $O(n)=3$ characteristic-root reassignments with deduplication achieve perfect mode recovery in both regimes (Table~\ref{tab:main}, Figure~\ref{fig:pendulum}). On gentle swings, split conformal drops from $84.2\%$ to $30.7\%$, MLP scores CRPS $0.3918$, and 9-start brute-force random multi-start (\texttt{ms9}, $\sim 3\times$ more fits) drops to $R=0.73$ (CRPS $0.1125$). On vigorous swings, GhostSwap collapses all 10/10 seeds to exactly $1.00$ unique mode (CRPS $0.0029\pm0.0001$ vs.\ oracle $0.0029$, \texttt{ms9} $0.0284$ at $R=0.80$, MLP $0.9128$).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_flexible_joint.pdf}
+\caption{Bidirectional 4-state flexible-joint robot arm (\texttt{09}). Horizontal operation ($mgl=0$) yields an exact 2-way inertia swap in the observed load angle $\theta_L$; vertical gravity ($mgl=0.5$) breaks bidirectional symmetry.}
+\label{fig:flex}
+\end{figure}
+
+\paragraph{Bidirectional 4-state flexible-joint robot arm (\texttt{09}).}
+Unlike the unidirectional cascades above, a flexible-joint manipulator couples motor $(\theta_m, \omega_m)$ and arm link $(\theta_L, \omega_L)$ through bidirectional reaction torque $\tau_c = k_s(\theta_m-\theta_L)+d_s(\omega_m-\omega_L)$:
+\begin{equation}
+  J_m\ddot{\theta}_m + b_m\dot{\theta}_m + \tau_c = \tau(t), \qquad
+  J_L\ddot{\theta}_L + b_L\dot{\theta}_L + mgl\sin\theta_L - \tau_c = 0,
+\end{equation}
+integrated with RK4 ($\Delta t = 0.02$\,s, $\sigma=0.008$\,rad) with only $\theta_L$ observed. We note a continuous gauge ambiguity when $(k_s, d_s)$ are unknown at $mgl=0$: the load transfer function $\Theta_L(s)/T(s)$ has only 5 independent coefficients for 6 physical parameters, yielding a 1D continuous manifold beyond the discrete swap (experimentally, a 6-parameter fit achieves train RMSE $0.00815$ near the $0.00800$ noise floor at $[0.192, 0.315, 0.709, 0.435, 10.313, 0.694]$ vs.\ true $(0.10, 0.15, 0.80, 0.60, 6.00, 0.40)$).
+
+Given the coupling datasheet $(k_s, d_s)=(6.0, 0.40)$, the 4-unknown task reduces to an exact 2-way inertia swap between World~$A$ $(0.10,0.15,0.80,0.60)$ and World~$B$ $(0.80,0.60,0.10,0.15)$ (max pre-swap $\theta_L$ difference $1.22\times10^{-15}$\,rad, hidden motor RMSE $0.171$\,rad). Upgrading the motor to $(J_m,b_m)=(0.03,0.08)$ across 10 seeds (Table~\ref{tab:main}, Figure~\ref{fig:flex}), GhostSwap's $O(1)$ inertia-pair swap recovers $2.00\pm0.00$ modes horizontally (CRPS $0.6858\pm0.2426$ vs.\ oracle $0.6680$, \texttt{ms9} $0.6857$, MLP $2.2080$; split conformal drops $88.0\%\to58.6\%$). Because upgrading to a lighter motor amplifies tiny pre-swap estimation error over the 220-step rollout, two seeds miss the $0.15$\,rad tolerance ($R=P=0.90$) and conformalized union coverage sits at $59.9\pm10.8\%$. One noisy motor-side encoder ($\mathrm{SD}=0.05$\,rad) collapses post-swap RMSE to $0.0044$\,rad. Under vertical gravity ($mgl=0.5$, pre-swap $A$--$B$ RMSE $0.042$\,rad), GhostSwap cleanly rejects the wrong pair on 10/10 seeds ($1.00\pm0.00$ mode, CRPS $0.0065\pm0.0015$ vs.\ oracle $0.0047$, MLP $1.6157$, $R=P=1.00$).
 
 \section{Limitations}
 
 \begin{itemize}
-  \item \textbf{Structural priors.} Experiments \texttt{05}--\texttt{07} employ a Hammerstein-like monotonic stage prior, and \texttt{08} assumes the coupled actuator--pendulum ODE family (with unknown parameters and unknown world). Neither is a prior-free monolithic world model.
-  \item \textbf{Non-serial and high-dimensional systems.} All experiments are low-dimensional synthetic or ODE benchmarks. Multi-body simulators (e.g., MuJoCo), feedback loops, unknown module counts, and pixel observations remain open.
-  \item \textbf{Calibration under mismatch.} On identifiable nonlinear cascades (\texttt{05}), conformalized union coverage reaches $\sim 71\%$ rather than the nominal $90\%$ due to residual neural approximation error.
+  \item \textbf{Structural priors.} Experiments \texttt{05}--\texttt{07} employ a Hammerstein-like monotonic stage prior, \texttt{08} assumes the coupled actuator--pendulum ODE family, and \texttt{09} assumes the flexible-joint ODE structure with known datasheet coupling $(k_s, d_s)$ and gravity setting $mgl$. None is a prior-free monolithic world model.
+  \item \textbf{Non-serial and high-dimensional systems.} Although \texttt{09} introduces bidirectional 4-state torque coupling, all benchmarks remain low-dimensional ODE or synthetic systems. Multi-body simulators with contacts (e.g., MuJoCo), unknown component counts, and pixel observations remain open.
+  \item \textbf{Post-swap calibration under parameter amplification.} Plain per-mode split conformal bands calibrate pre-swap residuals without accounting for internal covariate shift (\texttt{05}, $\sim71\%$) or sensitivity amplification under a much lighter replacement motor (\texttt{09} horizontal, $59.9\%$).
 \end{itemize}
 
 \section{Conclusion}
 
-Hidden component replacement creates a practically important failure mode where standard pre-swap calibration and local gradient-based disagreement break down. Evaluating multimodal uncertainty honestly requires per-mode union intervals alongside mode recall and precision. On homogeneous cascades, continuous-time drives, and a heterogeneous nonlinear servo-pendulum, simple $O(n)$ barrier-jumping proposals paired with pre-swap $\varepsilon$-filtering closely track oracle post-swap uncertainty and identify the single internal measurement that resolves ambiguity. Extending these ideas to high-dimensional, multi-body, and less structured neural world models is the natural next step.
+Hidden component replacement creates a practically important failure mode where standard pre-swap calibration and local gradient-based disagreement break down. Evaluating multimodal uncertainty honestly requires per-mode union intervals alongside mode recall and precision. On homogeneous cascades, continuous-time drives, a heterogeneous nonlinear servo-pendulum, and a bidirectional 4-state flexible-joint robot arm, simple $O(n)$ barrier-jumping proposals paired with pre-swap $\varepsilon$-filtering closely track oracle post-swap uncertainty and identify the single internal measurement that resolves ambiguity. Extending these ideas to contact-rich, high-dimensional, and less structured neural world models is the natural next step.
+
+\appendix
+\section{Reproducibility Summary}
+\label{app:repro}
+
+Table~\ref{tab:repro} lists scripts, noise levels, splits, proposal budgets, tolerances, and seed counts for experiments \texttt{01}--\texttt{09}. All outputs are stored verbatim in \texttt{results/*.json} and validated by 16 unit tests in \texttt{tests/}.
+
+\begin{table}[h]
+\centering
+\caption{Experimental configuration and split summary for \texttt{01}--\texttt{09}.}
+\label{tab:repro}
+\footnotesize
+\begin{tabular}{lllccc}
+\toprule
+Exp. & Script (\texttt{experiments/}) & Learner / Prior & Noise $\sigma$ & Seeds & Mode tol. / Filter \\
+\midrule
+\texttt{01} & \texttt{01\_classical\_sysid.py} & Linear OE sys-ID & $0.01$ / $0.002$ & 1 / 6 & --- \\
+\texttt{02} & \texttt{02\_conformal\_and\_cfdis.py} & 2D modular MLP & $0.01$ & 5 & $0.06$ / pre-swap $\varepsilon$ \\
+\texttt{03} & \texttt{03\_lagrangian\_ablation.py} & 2D MLP + aug.\ Lag. & $0.01$ & 3 & $0.06$ / pre-swap $\varepsilon$ \\
+\texttt{04} & \texttt{04\_parsimonious\_cfdis.py} & Monotonic Hammerstein & $0.01$ & 5 / 3 & $0.06$ / pre-swap $\varepsilon$ \\
+\texttt{05} & \texttt{05\_swap\_and\_polish.py} & Hammerstein ($n=2$ swap) & $0.01$ & 5 / 3 & $0.06$ / $1.35\times$ \\
+\texttt{06} & \texttt{06\_multistage\_and\_active\_sensor.py} & Hammerstein ($n=4$ swap) & $0.005$ & 1 (200 VOI) & $0.06$ / $1.40\times$ \\
+\texttt{07} & \texttt{07\_two\_inertia\_physics.py} & RK4 Neural ODE ($n=2$) & $0.01$ & 3 & $0.06$ / $1.35\times$ \\
+\texttt{08} & \texttt{08\_robot\_pendulum\_swap.py} & RK4 servo-pendulum (3-st.) & $0.005$\,rad & 10 & $0.04$\,rad / $1.35\times$ \\
+\texttt{09} & \texttt{09\_flexible\_joint\_robot.py} & RK4 flex-joint arm (4-st.) & $0.008$\,rad & 10 & $0.15$\,rad / $1.30\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Exact splits in \texttt{08}--\texttt{09}.}
+\texttt{08}: 10 train / 6 val-cal / 6 pre-test trajectories ($T=180$, $\Delta t=0.05$\,s), post-swap $T=140$, dedupe tol.\ $0.015$\,rad.
+\texttt{09}: 8 train / 5 val-cal / 5 pre-test trajectories ($T=160$, $\Delta t=0.02$\,s), post-swap $T=220$, dedupe tol.\ $0.05$\,rad, OU correlation $\rho=0.92$.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

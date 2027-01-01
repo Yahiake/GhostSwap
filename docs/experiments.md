@@ -69,6 +69,7 @@ All reported results are reproducible from `experiments/` and saved as JSON in `
 - **Identifiable `tanh` (amp `2.0`, 3 seeds):** `kept = 1.33`, `CRPS = 0.0556` (oracle `0.0056`), `confUnionCov = 70.5%` (width `0.10`), `R = 1.00`, `P = 0.83`, `Gap = 0.0332`.
 - **Unseen algebraic saturation (amp `2.0`, 3 seeds):** `kept = 1.33`, `CRPS = 0.0600` (oracle `0.0057`), `confUnionCov = 71.6%` (width `0.10`), `R = 1.00`, `P = 0.83`, `Gap = 0.0349`.
 - **Single noisy sensor `q(t)` (`SD = 0.20`, 5 seeds avg):** selects the true hypothesis with post-swap RMSE `0.0009`.
+- **Saturation-scale identifiability diagnostic (added post-run):** replacing stage 0 with `0.05` shifts internal signal amplitude entering stage 1 (`std(q)`: `0.632 -> 0.757` for `tanh`, `0.609 -> 0.700` for algebraic saturation). Noiseless nonlinear least-squares fits show that rescaling saturation sharpness `phi(s*v)/s` lets the wrong pole order `(0.88, 0.17)` reach bias RMSE `0.0060` (`tanh`, `s=[1.24, 0.85]`) and `0.0056` (`alg`, `s=[1.32, 0.73]`) even with exact `phi'(0) = 1` (and `0.0049` with free gain/slope), strictly below the `0.010` noise floor — versus `0.0188` for fixed-shape unit-gain `tanh`. Thus `amp = 2.0, noise = 0.01` remains practically near two-mode inside a flexible Hammerstein class.
 
 ## 06 — Four-stage `O(n)` Swap-and-Polish and active 1-sensor placement (`experiments/06_multistage_and_active_sensor.py`)
 
@@ -113,3 +114,22 @@ All reported results are reproducible from `experiments/` and saved as JSON in `
 | Vigorous (~93 deg, 1 world) | 1.00 +/- 0.00 | 86.0% -> 79.1% | 0.0284 / 0.80 | 0.9128 | 0.0029 +/- 0.0001 (0.0029) | 91.1% +/- 1.3% (0.02) | 1.00 / 1.00 | 0.0004 |
 
 - Deduplication note: on vigorous swings, raw proposal counts averaged `2.60` because nonlinear polishing moved wrong root reassignments into World A's basin; deduplicating collapsed all 10/10 seeds to exactly `1.00` unique mode.
+
+## 09 — Bidirectional 4-state flexible-joint robot manipulator (`experiments/09_flexible_joint_robot.py`)
+
+**Output:** `results/09_flexible_joint_robot.json`  
+**Figure:** `results/figures/11_flexible_joint_robot.svg`
+
+- Continuous-time 4-state flexible-joint arm (motor + arm link with bidirectional spring-damper torque `tau_c = k_s*(theta_m - theta_L) + d_s*(omega_m - omega_L)`, RK4, `dt = 0.02 s`, `noise = 0.008 rad`, OU torque `rho = 0.92`, only load angle `theta_L` observed). Upgrade motor to `(J_m, b_m) = (0.03, 0.08)`.
+- **6-parameter continuous gauge finding:** when `(k_s, d_s)` are unknown at `mgl = 0`, `Theta_L(s)/T(s)` has only 5 independent coefficients for 6 unknowns (1D continuous manifold beyond the 2-way swap). A 6-param fit achieves `train RMSE = 0.00815` (noise `0.00800`) at `[0.192, 0.315, 0.709, 0.435, 10.313, 0.694]` vs true `(0.10, 0.15, 0.80, 0.60, 6.00, 0.40)`.
+- **4-unknown benchmark (datasheet coupling `k_s = 6.0, d_s = 0.40`, 10 seeds/regime, `tol = 0.15 rad`, dedupe `0.05 rad`):**
+  - Horizontal (`mgl = 0.0`): exact alias max diff `1.22e-15 rad`, hidden motor RMSE `0.1705 rad`.
+  - Vertical (`mgl = 0.5`): nonlinear gravity breaks symmetry (`pre-swap A-B RMSE = 0.0420 rad`).
+
+| Regime (10 seeds) | Unique kept | Conformal Pre -> Post | `ms9` CRPS / R | MLP CRPS | GhostSwap CRPS (oracle) | `confU` (width) | R / P | Gap |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Horizontal (`mgl=0`, 2 worlds) | 2.00 +/- 0.00 | 88.0% -> 58.6% | 0.6857 / 0.90 | 2.2080 | 0.6858 +/- 0.2426 (0.6680) | 59.9% +/- 10.8% (0.052) | 0.90 / 0.90 | 0.0929 |
+| Vertical (`mgl=0.5`, 1 world) | 1.00 +/- 0.00 | 85.3% -> 72.2% | 0.0065 / 1.00 | 1.6157 | 0.0065 +/- 0.0015 (0.0047) | 77.3% +/- 8.4% (0.027) | 1.00 / 1.00 | 0.0065 |
+
+- **Active motor-side encoder (`SD = 0.05 rad`, horizontal arm):** collapses post-swap RMSE to `0.0044 rad`.
+- **Sensitivity note:** upgrading to a lighter motor (`J_m = 0.03`) amplifies small pre-swap estimation errors over 220 steps, causing `confU = 59.9%` and 2/10 seeds exceeding `0.15 rad` on the horizontal arm.
