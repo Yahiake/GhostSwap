@@ -54,6 +54,7 @@ All benchmarks use disjoint train / validation-calibration / test splits and rep
 | `13_mujoco_mc_conformal_and_global.py` | MuJoCo 4.2 free-space + `mc_confU` | 0.0780 *(0.0751)* | **87.9%** *(w=0.082, S=0.111)* | 1.00 / 1.00 | 0.0228 |
 | `13_mujoco_mc_conformal_and_global.py` | MuJoCo 4.2 contact + LHS-32 polish | **0.0632** *(0.0045)* | 83.5% *(w=0.328, S=0.664)* | **0.80 / 0.75** | **0.1040** |
 | `14_weak_prior_2dof_mujoco.py` | 2-DOF MuJoCo `specD` elbow-flip (10 seeds) | **0.0962** *(0.0961)* | — | **1.00 / 1.00** | **0.0000** |
+| `15_mujoco_pixel_swap.py` | MuJoCo `64x64` RGB pixels (opaque motor) | RGB RMSE **0.0301** *(CNN-GRU 0.0672)* | fg RMSE **0.168** *(0.357)* | **1.00 / 1.00** | 0.0566 |
 
 Key baselines and negative results on the same splits:
 
@@ -66,6 +67,7 @@ Key baselines and negative results on the same splits:
 - **MuJoCo 4.2 contact-rich arm (`12`, 10 seeds/regime):** Free-space operation keeps both inertia assignments aliased (`1.27e-8 rad`); a 5-member GRU world-model ensemble drops from `87.4%` to `25.8%` split conformal coverage (`CRPS = 0.485`), while GhostSwap hits `R = P = 1.00` (`CRPS = 0.0784` vs. oracle `0.0751`) and a noisy motor-side encoder yields `0.0098 rad` RMSE. Rigid-body bumper collisions break symmetry (`0.107 rad`), collapsing 9/10 seeds to 1 unique mode, while exposing two real contact limits: finite-difference sensitivity-band inflation (`0.957 rad`) and nonsmooth contact-timing minima (`R = 0.60` for both GhostSwap and `ms9`).
 - **MuJoCo 4.2 MC conformal & coarse-to-fine fix (`13`, same 10 seeds/regime):** Rolling 24 pre-swap Gauss-Newton particles through MuJoCo (`mc_confU`) eliminates linear FD spikes at bumper contact — cutting free-space width `11.6x` (`0.955 -> 0.082 rad`) while hitting `87.9%` coverage and beating both `plainU` (`S = 0.143 -> 0.111`) and `linU` (`0.969 -> 0.111`). Derivative-free LHS-32 screening + polish raises contact-rich recall `0.60 -> 0.80` (`CRPS = 0.0891 -> 0.0632`, `Gap = 0.1325 -> 0.1040 rad`).
 - **2-DOF articulated MuJoCo manipulator (`14`, 10 seeds):** Under closed-loop task-space PD (hidden encoders, EE only), `elbow-down` and `elbow-up` agree to `0.00078 m` (`3.06 rad` hidden elbow diff) yet diverge by `0.647 m` (max `1.316 m`) after a joint torque step. GRU split conformal drops `81.2% -> 24.4%` (`CRPS = 0.252`); estimating unknown damping under high-gain PD (`fitD`) exposes closed-loop masking (`R = 0.30`); with known damping spec (`specD`), IK elbow-flip hits `R = P = 1.00` (`CRPS = 0.0962` vs. oracle `0.0961`, 1 elbow encoder RMSE `0.0000 m`).
+- **Pixel-only MuJoCo visual world model (`15`, `64x64x3` RGB, CUDA):** Opaque motor housing hides the motor rotor (`pre-swap max RGB diff = 0.000000`); unsupervised coral-centroid perception hits `0.0007 rad` MAE. A 3-seed foreground-weighted CNN-GRU predicts a single arm (`fg RMSE = 0.357`), while all-pixel split conformal stays diluted over static white floor (`90.1% -> 92.6%` vs `14.1% -> 16.7%` moving-arm). Pixel-only GhostSwap recovers both visual futures (`R = P = 1.00`, whole-frame RMSE `0.0301`, `fg RMSE = 0.168`).
 - **Active single-sensor placement (`06`):** One noisy sensor (`SD = 0.30`, 200 trials) placed on the output of the replaced stage (`q0`) reduces post-swap MAP RMSE to `0.0000` (100% accuracy), compared to `0.0813` (`q1`), `0.1165` (`q2`), and `0.0996` (no sensor).
 
 ![Swap-and-Polish post-swap trajectories](results/figures/06_swap_polish_trajectories.svg)
@@ -83,6 +85,8 @@ Key baselines and negative results on the same splits:
 ![MuJoCo 4.2 contact-aware MC conformal vs linear FD](results/figures/15_mujoco_mc_conformal.svg)
 
 ![2-DOF MuJoCo arm elbow-down vs elbow-up ambiguity](results/figures/16_2dof_mujoco_elbow.svg)
+
+![Pixel-only MuJoCo 64x64 RGB visual world model swap](results/figures/17_mujoco_pixel_swap.png)
 
 ![Active single-sensor placement on a 4-stage cascade](results/figures/08_active_sensor_voi.svg)
 
@@ -105,8 +109,8 @@ Scripts write JSON outputs to `results/` and dependency-free SVG charts to `resu
 ## Repository layout
 
 - `src/ghostswap/` — cascades, sys-ID, baselines, Lagrangian solver, parsimonious stages, metrics.
-- `experiments/` — numbered scripts `01` through `14` from classical sys-ID to MuJoCo contact-rich and 2-DOF articulated robotics (`12`–`14` require optional `pip install mujoco`).
-- `tests/` — 17 unit tests covering equivalence checks, metrics, filters, Lagrangian bounds, time-varying union bands, and `Swap-and-Polish`.
+- `experiments/` — numbered scripts `01` through `15` from classical sys-ID to MuJoCo contact, 2-DOF articulated, and `64x64` RGB pixel swaps (`12`–`15` require optional `pip install mujoco`).
+- `tests/` — 20 unit tests covering equivalence checks, metrics, filters, Lagrangian bounds, time-varying union bands, `Swap-and-Polish`, and Propositions 1–2 / Corollary 4.
 - `results/` — JSON logs and SVG figures.
 - `notebooks/walkthrough.ipynb` — interactive walkthrough.
 - `paper/` — compiled manuscript ([`main.pdf`](paper/main.pdf)), LaTeX source (`main.tex`), BibTeX (`refs.bib`), and vector PDF figures (`figures/`).

@@ -1,0 +1,24 @@
+{
+  "benchmark": "GhostSwap 15 (Pixel-only MuJoCo 4.2.0 visual world model, 64x64 RGB)",
+  "device": "cuda",
+  "pre_swap_rgb_max_diff": 0.0,
+  "post_swap_rgb_sep_rmse": 0.07440641522407532,
+  "unsupervised_angle_mae_rad": 0.0007098101182642228,
+  "cnn_gru_3seed_mean": {
+    "pre_pixel_rmse": 0.026765817155440647,
+    "post_pixel_rmse": 0.06716972589492798,
+    "post_fg_pixel_rmse": 0.3569042682647705,
+    "cp_pre_cov90_all_pixels": 0.9006506799768519,
+    "cp_post_cov90_all_pixels": 0.9256151406035665,
+    "cp_pre_cov90_moving_fg": 0.14106589147286822,
+    "cp_post_cov90_moving_fg": 0.16680693879459485
+  },
+  "ghostswap_pixels": {
+    "pixel_rmse_to_nearest_true_mode": 0.030132115818560123,
+    "fg_pixel_rmse_to_nearest_true_mode": 0.16836609691381454,
+    "angle_recall": 1.0,
+    "angle_precision": 1.0,
+    "angle_max_gap_rad": 0.05662208033487857
+  },
+  "peak_divergence_step": 55
+}

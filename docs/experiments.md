@@ -216,3 +216,17 @@ All reported results are reproducible from `experiments/` and saved as JSON in `
 | GhostSwap `specD` (known damping, IK elbow-flip) | 2.00 | — | **0.0962** (0.0961) | **1.00 / 1.00** | **0.0000 m / 0.0000 m** |
 
 - **Honest control finding:** high-gain closed-loop PD masks unknown joint damping (`d_2` rails to `0.03`), explaining why `fitD` drops to `R = 0.30` (`confU = 38.9% +/- 8.7%`) while `specD` hits `1.00/1.00` on 10/10 seeds.
+
+## 15 — Pixel-only MuJoCo visual world model (`experiments/15_mujoco_pixel_swap.py`)
+
+**Output:** `results/15_mujoco_pixel_swap.json`  
+**Figure:** `results/figures/17_mujoco_pixel_swap.png` (PDF: `paper/figures/fig_pixel_swap.pdf`)
+
+- Real `64x64x3` RGB top-down frames rendered by MuJoCo 4.2 on RTX 4070 CUDA. An opaque dark cylinder physically hides the motor rotor (`j_m`); a coral tip marker tracks the visible arm (`j_L`). Zero ground-truth state labels, true inertias, or post-swap frames are supplied.
+- Pre-swap rendered RGB frames match identically (`max |RGB_A - RGB_B| = 0.000000`); unsupervised coral-centroid perception achieves `0.0007 rad` angle MAE.
+- **3-seed foreground-weighted CNN-GRU visual world model (bounded `tanh` step, 20x non-white weighting):**
+  - Pre-swap pixel RMSE `0.0268` -> post-swap `0.0672` (`2.5x` jump; moving-arm foreground RMSE `0.3569`, single predicted arm).
+  - Sparse-foreground metric trap: pixel-wise split conformal stays artificially high (`90.1% -> 92.6%`) over static white floor, while moving-arm coverage sits at `14.1% -> 16.7%`.
+- **GhostSwap from pixels (centroid -> `O(1)` inertia swap -> MuJoCo RGB renderer):**
+  - `angle_recall = 1.00`, `angle_precision = 1.00`, `angle_max_gap = 0.0566 rad`.
+  - Nearest-mode whole-frame RGB RMSE `0.0301` (`2.2x` better than CNN-GRU `0.0672`) and moving-arm foreground RMSE `0.1684` (`2.1x` sharper than CNN-GRU `0.3569`).
