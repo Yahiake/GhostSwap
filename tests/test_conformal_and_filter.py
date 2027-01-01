@@ -71,6 +71,18 @@ class ConformalAndFilterTests(unittest.TestCase):
         self.assertEqual(len(kept), 1)
         self.assertLess(rmses[0], rmses[1])
 
+    def test_time_varying_union_radii_and_interval_score(self):
+        modes = np.array([[0.0, 0.0, 0.0], [5.0, 5.0, 5.0]])
+        radii = np.array([[0.1, 0.5, 0.2], [0.1, 0.2, 0.2]])
+        target = np.array([0.05, 0.40, 5.30])
+        cov, wid = ml.union_interval_coverage_radii(modes, radii, target)
+        self.assertAlmostEqual(cov, 2.0 / 3.0, places=6)
+        # Step widths: 0.4, 1.4, 0.8 -> mean = 2.6 / 3
+        self.assertAlmostEqual(wid, 2.6 / 3.0, places=6)
+        score = ml.union_interval_score(modes, radii, target, alpha=0.10)
+        # Miss at t=2 by 0.10 -> (2/0.10)*0.10/3 = 2/3 added to mean width
+        self.assertAlmostEqual(score, (2.6 + 2.0) / 3.0, places=6)
+
 
 if __name__ == "__main__":
     unittest.main()

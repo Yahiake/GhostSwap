@@ -115,17 +115,24 @@ def union_interval_coverage_radii(
     Unlike fixed sensor-noise half-width z*noise_sd (which ignores model approximation error
     on nonlinear systems), passing each mode's held-out pre-swap split-conformal radius r_k
     accounts for epistemic residual error honestly without peeking at post-swap data.
+    Radii may be scalar, shape (K,), or time-varying shape (K, T).
     """
     means = np.asarray(mode_means, dtype=np.float64)
     tgt = np.asarray(target, dtype=np.float64)
-    k = means.shape[0]
-    r = np.full(k, float(radii), dtype=np.float64) if np.ndim(radii) == 0 else np.asarray(radii, dtype=np.float64)
+    k, t_len = means.shape
+    r_arr = np.asarray(radii, dtype=np.float64)
+    if r_arr.ndim == 0:
+        r = np.full((k, t_len), float(r_arr), dtype=np.float64)
+    elif r_arr.ndim == 1:
+        r = np.repeat(r_arr[:, None], t_len, axis=1)
+    else:
+        r = r_arr
 
-    covered_steps = np.any(np.abs(means - tgt[None, :]) <= r[:, None], axis=0)
+    covered_steps = np.any(np.abs(means - tgt[None, :]) <= r, axis=0)
     coverage = float(np.mean(covered_steps))
-    widths = np.empty(means.shape[1], dtype=np.float64)
-    for t in range(means.shape[1]):
-        intervals = sorted((float(means[j, t] - r[j]), float(means[j, t] + r[j])) for j in range(k))
+    widths = np.empty(t_len, dtype=np.float64)
+    for t in range(t_len):
+        intervals = sorted((float(means[j, t] - r[j, t]), float(means[j, t] + r[j, t])) for j in range(k))
         cur_lo, cur_hi = intervals[0]
         total = 0.0
         for lo, hi in intervals[1:]:
@@ -137,6 +144,34 @@ def union_interval_coverage_radii(
         total += cur_hi - cur_lo
         widths[t] = total
     return coverage, float(np.mean(widths))
+
+
+def union_interval_score(
+    mode_means: np.ndarray,
+    radii: np.ndarray | float,
+    target: np.ndarray,
+    alpha: float = 0.10,
+) -> float:
+    """Extension of the Winkler / interval score for union sets (lower is better).
+
+    Score_t = width_t + (2/alpha) * dist(target_t, U_t), where dist is 0 when covered.
+    Penalizes both under-coverage and unnecessary interval width bloat.
+    """
+    means = np.asarray(mode_means, dtype=np.float64)
+    tgt = np.asarray(target, dtype=np.float64)
+    k, t_len = means.shape
+    r_arr = np.asarray(radii, dtype=np.float64)
+    if r_arr.ndim == 0:
+        r = np.full((k, t_len), float(r_arr), dtype=np.float64)
+    elif r_arr.ndim == 1:
+        r = np.repeat(r_arr[:, None], t_len, axis=1)
+    else:
+        r = r_arr
+
+    dists = np.maximum(0.0, np.abs(means - tgt[None, :]) - r)
+    min_dist = np.min(dists, axis=0)
+    _, mean_w = union_interval_coverage_radii(means, r, tgt)
+    return float(mean_w + (2.0 / alpha) * np.mean(min_dist))
 
 
 def min_mode_distance(

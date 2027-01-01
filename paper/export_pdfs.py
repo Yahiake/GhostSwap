@@ -19,6 +19,8 @@ TARGETS = [
     ("06_swap_polish_trajectories.svg", "fig_swap_polish.pdf"),
     ("10_robot_pendulum_swap.svg", "fig_pendulum.pdf"),
     ("11_flexible_joint_robot.svg", "fig_flexible_joint.pdf"),
+    ("12_sensitivity_conformal.svg", "fig_sensitivity.pdf"),
+    ("13_scaling_swap_vs_multistart.svg", "fig_scaling.pdf"),
 ]
 
 BROWSER_PATHS = [

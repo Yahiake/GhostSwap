@@ -1,0 +1,165 @@
+{
+  "benchmark": "GhostSwap 11 (O(n) Swap-and-Polish vs multi-start scaling)",
+  "summary": {
+    "2": {
+      "n": 2,
+      "oracle_crps": 0.1251894703964352,
+      "ghostswap": {
+        "kept_mean": 2.0,
+        "kept_ci95": 0.0,
+        "recall_mean": 1.0,
+        "recall_ci95": 0.0,
+        "precision_mean": 1.0,
+        "precision_ci95": 0.0,
+        "gap_mean": 0.0013959522086821894,
+        "gap_ci95": 0.000917050580989062,
+        "crps_mean": 0.1252458866829817,
+        "crps_ci95": 0.01262579231008861
+      },
+      "ms_n": {
+        "kept_mean": 1.4,
+        "kept_ci95": 0.4800999895855029,
+        "recall_mean": 0.7,
+        "recall_ci95": 0.24004999479275144,
+        "precision_mean": 1.0,
+        "precision_ci95": 0.0,
+        "gap_mean": 0.3606201533723793,
+        "gap_ci95": 0.2876892829557646,
+        "crps_mean": 0.19518584102852685,
+        "crps_ci95": 0.050173994756212516
+      },
+      "ms_5n": {
+        "kept_mean": 2.0,
+        "kept_ci95": 0.0,
+        "recall_mean": 1.0,
+        "recall_ci95": 0.0,
+        "precision_mean": 1.0,
+        "precision_ci95": 0.0,
+        "gap_mean": 0.0013959519350920332,
+        "gap_ci95": 0.0009170503858434613,
+        "crps_mean": 0.12525043964712151,
+        "crps_ci95": 0.012659698848516227
+      }
+    },
+    "3": {
+      "n": 3,
+      "oracle_crps": 0.07082914072217142,
+      "ghostswap": {
+        "kept_mean": 3.0,
+        "kept_ci95": 0.0,
+        "recall_mean": 1.0,
+        "recall_ci95": 0.0,
+        "precision_mean": 1.0,
+        "precision_ci95": 0.0,
+        "gap_mean": 0.0014345290626336094,
+        "gap_ci95": 0.0007683393354456227,
+        "crps_mean": 0.07085912024827601,
+        "crps_ci95": 0.006271851266600212
+      },
+      "ms_n": {
+        "kept_mean": 2.4,
+        "kept_ci95": 0.4800999895855029,
+        "recall_mean": 0.7999999999999999,
+        "recall_ci95": 0.16003332986183433,
+        "precision_mean": 1.0,
+        "precision_ci95": 0.0,
+        "gap_mean": 0.09001503901006395,
+        "gap_ci95": 0.11010084879071337,
+        "crps_mean": 0.08135955202228996,
+        "crps_ci95": 0.008168644623553935
+      },
+      "ms_5n": {
+        "kept_mean": 3.0,
+        "kept_ci95": 0.0,
+        "recall_mean": 1.0,
+        "recall_ci95": 0.0,
+        "precision_mean": 1.0,
+        "precision_ci95": 0.0,
+        "gap_mean": 0.001434522542728681,
+        "gap_ci95": 0.0007683276126878181,
+        "crps_mean": 0.07085472975036484,
+        "crps_ci95": 0.006277650002793868
+      }
+    },
+    "4": {
+      "n": 4,
+      "oracle_crps": 0.047174152843130604,
+      "ghostswap": {
+        "kept_mean": 3.8,
+        "kept_ci95": 0.39199999999999996,
+        "recall_mean": 1.0,
+        "recall_ci95": 0.0,
+        "precision_mean": 1.0,
+        "precision_ci95": 0.0,
+        "gap_mean": 0.006677181756691758,
+        "gap_ci95": 0.008562497813974834,
+        "crps_mean": 0.048081161987912194,
+        "crps_ci95": 0.008404740151419706
+      },
+      "ms_n": {
+        "kept_mean": 2.8,
+        "kept_ci95": 0.7333648478076925,
+        "recall_mean": 0.9,
+        "recall_ci95": 0.12002499739637572,
+        "precision_mean": 1.0,
+        "precision_ci95": 0.0,
+        "gap_mean": 0.06138514294920561,
+        "gap_ci95": 0.06283812572416742,
+        "crps_mean": 0.05426832668401884,
+        "crps_ci95": 0.007189410381271727
+      },
+      "ms_5n": {
+        "kept_mean": 3.8,
+        "kept_ci95": 0.39199999999999996,
+        "recall_mean": 1.0,
+        "recall_ci95": 0.0,
+        "precision_mean": 1.0,
+        "precision_ci95": 0.0,
+        "gap_mean": 0.00667720697151117,
+        "gap_ci95": 0.008562551176404755,
+        "crps_mean": 0.048075726987554045,
+        "crps_ci95": 0.008394993608975644
+      }
+    },
+    "5": {
+      "n": 5,
+      "oracle_crps": 0.032735727347642726,
+      "ghostswap": {
+        "kept_mean": 4.0,
+        "kept_ci95": 0.0,
+        "recall_mean": 1.0,
+        "recall_ci95": 0.0,
+        "precision_mean": 1.0,
+        "precision_ci95": 0.0,
+        "gap_mean": 0.008376452552978707,
+        "gap_ci95": 0.002944947814664138,
+        "crps_mean": 0.033851574945273175,
+        "crps_ci95": 0.004924218183464243
+      },
+      "ms_n": {
+        "kept_mean": 3.0,
+        "kept_ci95": 0.6198064213930023,
+        "recall_mean": 0.8800000000000001,
+        "recall_ci95": 0.09601999791710054,
+        "precision_mean": 1.0,
+        "precision_ci95": 0.0,
+        "gap_mean": 0.08489258106196285,
+        "gap_ci95": 0.0647310948977124,
+        "crps_mean": 0.03748172668089298,
+        "crps_ci95": 0.004967668386827687
+      },
+      "ms_5n": {
+        "kept_mean": 3.8,
+        "kept_ci95": 0.39199999999999996,
+        "recall_mean": 0.96,
+        "recall_ci95": 0.07839999999999998,
+        "precision_mean": 1.0,
+        "precision_ci95": 0.0,
+        "gap_mean": 0.036343681546464904,
+        "gap_ci95": 0.05488160279065453,
+        "crps_mean": 0.03460362539397172,
+        "crps_ci95": 0.005258601863694139
+      }
+    }
+  }
+}

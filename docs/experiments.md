@@ -133,3 +133,35 @@ All reported results are reproducible from `experiments/` and saved as JSON in `
 
 - **Active motor-side encoder (`SD = 0.05 rad`, horizontal arm):** collapses post-swap RMSE to `0.0044 rad`.
 - **Sensitivity note:** upgrading to a lighter motor (`J_m = 0.03`) amplifies small pre-swap estimation errors over 220 steps, causing `confU = 59.9%` and 2/10 seeds exceeding `0.15 rad` on the horizontal arm.
+
+## 10 — Post-swap sensitivity-scaled conformal union bands (`experiments/10_sensitivity_conformal.py`)
+
+**Output:** `results/10_sensitivity_conformal.json`  
+**Figure:** `results/figures/12_sensitivity_conformal.svg`
+
+- Uses **pre-swap data only** to compute the Gauss-Newton parameter covariance `Sigma_k = sigma_hat_k^2 * (J_tr^T J_tr + lam*I)^{-1}` in log-parameter space and propagates it through the swapped input Jacobian `J_post(t)` (zero post-swap target leakage!).
+- Compares plain split conformal (`plain_confU`), parametric delta-Gaussian (`gauss`), and normalized sensitivity-scaled split conformal (`sens_confU`) across 40 seed runs using coverage, exact merged union width, and union Winkler interval score (lower is better):
+
+| Regime (10 seeds) | Plain `confU` cov (w, Score) | Delta-Gaussian cov (w, Score) | `sens_confU` cov +/- 95% CI (w, Score) |
+|---|---:|---:|---:|
+| `08` Gentle (3 modes) | 77.9% (0.048, 0.074) | 85.4% (0.059, 0.072) | 85.6% +/- 4.2% (0.060, 0.072) |
+| `08` Vigorous (1 mode) | 91.1% (0.017, 0.021) | 91.3% (0.017, 0.021) | 91.2% +/- 1.3% (0.017, 0.021) |
+| `09` Flex Horiz (2 modes) | 59.9% (0.052, 0.735) | 83.6% (0.263, 0.401) | 83.9% +/- 12.1% (0.264, 0.397) |
+| `09` Flex Vert (1 mode) | 77.3% (0.027, 0.055) | 87.4% (0.034, 0.045) | 87.8% +/- 4.6% (0.034, 0.045) |
+
+- Note: `sens_confU` adds zero width bloat on `08` vigorous (`0.017 -> 0.017`), cuts union interval score by 46% on `09` horizontal, and only narrowly edges delta-Gaussian (`+0.2` to `+0.4` pts). On `09` horizontal it sits ~6 pts below nominal 90% due to linear Jacobian approximation under a 3.3x lighter motor.
+
+## 11 — `O(n)` Swap-and-Polish vs. random multi-start scaling (`experiments/11_scaling_swap_vs_multistart.py`)
+
+**Output:** `results/11_scaling_swap_vs_multistart.json`  
+**Figure:** `results/figures/13_scaling_swap_vs_multistart.svg`
+
+- Distinct real-pole LTI cascades for `n = 2, 3, 4, 5` (`n! = 2, 6, 24, 120` permutations, `n` distinct post-swap outputs), `noise = 0.005`, 5 seeds per level, `tol = 0.06`.
+- Compares deterministic `O(n)` Swap-and-Polish (`n` proposals) against equal-budget (`n` starts) and `5x`-budget (`5n` starts) random multi-start:
+
+| `n` (`n!`) | Oracle CRPS | GhostSwap `O(n)` R / CRPS | Multi-start `(n)` R / CRPS | Multi-start `(5n)` R / CRPS |
+|---|---:|---:|---:|---:|
+| 2 (2) | 0.1252 | 1.00 / 0.1252 | 0.70 / 0.1952 | 1.00 / 0.1253 |
+| 3 (6) | 0.0708 | 1.00 / 0.0709 | 0.80 / 0.0814 | 1.00 / 0.0709 |
+| 4 (24) | 0.0472 | 1.00 / 0.0481 | 0.90 / 0.0543 | 1.00 / 0.0481 |
+| 5 (120) | 0.0327 | 1.00 / 0.0339 | 0.88 / 0.0375 | 0.96 / 0.0346 |

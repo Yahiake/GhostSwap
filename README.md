@@ -56,6 +56,8 @@ Key baselines and negative results on the same splits:
 - **Metric trap (`02`, `03`):** Naive counterfactual disagreement (`CF-Dis`) appears to raise central 90% coverage from 9.7% to 59.5%, yet scores 6.6% union coverage and 0.00 / 0.00 recall/precision. Adding noise-floor training and an augmented-Lagrangian constraint (`03`) prevents fit collapse but still trails wide random initialization due to epsilon-set bloat.
 - **Root-exchange vs. random multi-start (`08`, 10 seeds):** On the gentle servo-pendulum, GhostSwap (`O(n) = 3` proposals) recovers `3.00 +/- 0.00` unique modes on every seed (`R = 1.00`, `CRPS = 0.0986 +/- 0.0127`), whereas 9-start brute-force random multi-start drops to `R = 0.73` (`CRPS = 0.1125`). On vigorous swings, GhostSwap recovers `1.00 +/- 0.00` unique mode (`R = 1.00`, `CRPS = 0.0029 +/- 0.0001`), vs. `R = 0.80` (`CRPS = 0.0284`) for 9-start multi-start and `0.9128` for the MLP ensemble.
 - **Bidirectional flexible-joint arm (`09`, 10 seeds):** Under horizontal free-space operation (`mgl = 0`), swapping motor and link inertia/damping leaves `theta_L(t)` identical to `1.22e-15 rad` (hidden motor RMSE `0.171 rad`). With datasheet coupling `(k_s, d_s)`, GhostSwap recovers `2.00 +/- 0.00` modes (`CRPS = 0.6858 +/- 0.2426` vs. oracle `0.6680`, MLP `2.2080`; split conformal drops `88.0% -> 58.6%`). Adding one noisy motor-side encoder (`SD = 0.05 rad`) drops post-swap RMSE to `0.0044 rad`. Vertical gravity (`mgl = 0.5`) breaks symmetry, collapsing 10/10 seeds to `1.00 +/- 0.00` mode (`CRPS = 0.0065` vs. oracle `0.0047`).
+- **Sensitivity-scaled conformal union bands (`10`, 40 runs, zero post-swap leakage):** Propagating pre-swap Gauss-Newton covariance through the swapped trajectory Jacobian raises post-swap 90% union coverage on `09` horizontal from `59.9%` to `83.9%` (Winkler score `0.735 -> 0.397`, `-46%`), on `09` vertical from `77.3%` to `87.8%` (`0.055 -> 0.045`), and on `08` gentle from `77.9%` to `85.6%` (`0.074 -> 0.072`), while leaving already-calibrated `08` vigorous unchanged (`91.1% -> 91.2%`, width `0.017`).
+- **`O(n)` vs. random multi-start scaling (`11`, `n = 2..5`, 5 seeds each):** GhostSwap achieves `R = P = 1.00` at every `n` (`n! = 2..120` permutations), beating equal-budget random multi-start (`R = 0.70-0.90`) at every `n` and beating `5x`-budget `ms(25)` at `n = 5` (`R = 0.96`, CRPS `0.0346` vs. `0.0339`).
 - **Active single-sensor placement (`06`):** One noisy sensor (`SD = 0.30`, 200 trials) placed on the output of the replaced stage (`q0`) reduces post-swap MAP RMSE to `0.0000` (100% accuracy), compared to `0.0813` (`q1`), `0.1165` (`q2`), and `0.0996` (no sensor).
 
 ![Swap-and-Polish post-swap trajectories](results/figures/06_swap_polish_trajectories.svg)
@@ -63,6 +65,10 @@ Key baselines and negative results on the same splits:
 ![Nonlinear servo-pendulum gentle vs vigorous regimes](results/figures/10_robot_pendulum_swap.svg)
 
 ![Bidirectional 4-state flexible-joint robot arm](results/figures/11_flexible_joint_robot.svg)
+
+![Sensitivity-scaled post-swap conformal union coverage](results/figures/12_sensitivity_conformal.svg)
+
+![O(n) Swap-and-Polish vs random multi-start scaling](results/figures/13_scaling_swap_vs_multistart.svg)
 
 ![Active single-sensor placement on a 4-stage cascade](results/figures/08_active_sensor_voi.svg)
 
@@ -85,8 +91,8 @@ Scripts write JSON outputs to `results/` and dependency-free SVG charts to `resu
 ## Repository layout
 
 - `src/ghostswap/` — cascades, sys-ID, baselines, Lagrangian solver, parsimonious stages, metrics.
-- `experiments/` — numbered scripts `01` through `09` from classical sys-ID to bidirectional flexible-joint robotics.
-- `tests/` — 16 unit tests covering equivalence checks, metrics, filters, Lagrangian bounds, and `Swap-and-Polish`.
+- `experiments/` — numbered scripts `01` through `11` from classical sys-ID to sensitivity-scaled conformal bands and `O(n)` scaling.
+- `tests/` — 17 unit tests covering equivalence checks, metrics, filters, Lagrangian bounds, time-varying union bands, and `Swap-and-Polish`.
 - `results/` — JSON logs and SVG figures.
 - `notebooks/walkthrough.ipynb` — interactive walkthrough.
 - `paper/` — LaTeX workshop draft (`main.tex`), BibTeX references (`refs.bib`), vector PDF figures (`figures/`), and compile notes.
