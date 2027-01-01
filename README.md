@@ -110,7 +110,7 @@ Scripts write JSON outputs to `results/` and dependency-free SVG charts to `resu
 
 ## Prior work
 
-All ten closest AI/ML papers (`2605.30542`, `2609.33030`, `2610.35877`, `2610.40637`, `2606.16489`, `2610.01842`, `2607.12474`, `2202.03418`, `2202.04414`, `1908.01755`) were read in full PDF, alongside six classical control-theory and identifiability lineages (profile likelihood, SIAN, unfalsified control, active fault diagnosis, MMAE/IMM, and set-membership identification). See [`docs/literature.md`](docs/literature.md) for the full matrix and exact boundaries of what is and is not novel.
+All thirteen closest AI/ML papers (`2605.30542`, `2609.33030`, `2610.35877`, `2610.40637`, `2606.16489`, `2610.01842`, `2607.12474`, `2202.03418`, `2202.04414`, `1908.01755`, `1904.06019`, `2202.13415`, `2202.00817`) were read in full PDF, alongside six classical control-theory and identifiability lineages (profile likelihood, SIAN, unfalsified control, active fault diagnosis, MMAE/IMM, and set-membership identification). See [`docs/literature.md`](docs/literature.md) for the full matrix and exact boundaries of what is and is not novel.
 
 ## Limitations
 

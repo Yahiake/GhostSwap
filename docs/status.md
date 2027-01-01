@@ -1,6 +1,6 @@
 # Status (2027-01-01)
 
-GhostSwap (`https://github.com/Yahiake/GhostSwap`) contains experiments `01` through `13`, `17/17` passing unit tests, a 10-paper full-text ML PDF audit, a 6-lineage control-theory/identifiability comparison, 16 validated SVG figures, and a locally compiled LaTeX workshop draft ([`paper/main.pdf`](../paper/main.pdf)).
+GhostSwap (`https://github.com/Yahiake/GhostSwap`) contains experiments `01` through `13`, `17/17` passing unit tests, a 13-paper full-text ML PDF audit, and a 6-lineage control-theory/identifiability comparison, 16 validated SVG figures, and a locally compiled LaTeX workshop draft ([`paper/main.pdf`](../paper/main.pdf)).
 
 ## Completed milestones
 
