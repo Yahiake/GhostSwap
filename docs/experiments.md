@@ -213,3 +213,12 @@ Four tests pass:
   - Black-box MLP ensemble: `CRPS = 0.2759`.
   - Single-module baseline: `CRPS = 0.1976`, `confUnionCov = 41.4%`, `R = 0.50`.
   - GhostSwap: `CRPS = 0.1032` (oracle `0.1023`), `confUnionCov = 81.3%` (w `0.06`), `R = 1.00, P = 1.00, Gap = 0.0122`.
+
+## E012 — Heterogeneous 3-state nonlinear servo-pendulum (`experiments/08_robot_pendulum_swap.py`)
+
+- 1st-order actuator + 2nd-order rigid-body pendulum integrated with RK4 (`dt = 0.05 s`), OU torque inputs.
+- Characteristic roots `(0.5, 2.0, 6.0)` define 3 distinct robots (`A: (1/6, 2.5, 1.0)`, `B: (1/2, 6.5, 3.0)`, `C: (2.0, 8.0, 12.0)`) with identical small-angle transfer functions.
+- Under gentle swings (~10 deg, `amp = 0.3`), `A-B` and `A-C` differ by `0.00003-0.00019 rad` (26x-166x below sensor noise `0.005 rad`). Under vigorous swings (~93 deg, `amp = 2.0`), gravity `sin(theta)` diverges by `0.039 rad` (`A-B`) and `4.305 rad` (`A-C`).
+- `O(n) = 3` characteristic-root reassignments + nonlinear RK4 polish + pre-swap epsilon-filter (`tol = 0.04 rad`, 3 seeds each):
+  - **Gentle (3 worlds A/B/C):** `kept = 3.00`, conformal `93.5% -> 21.4%`, MLP `CRPS = 0.4552`, GhostSwap `CRPS = 0.0887` (oracle `0.0885`), `confUnionCov = 84.9%` (w `0.05`), `R = 1.00, P = 1.00, Gap = 0.0052`.
+  - **Vigorous (1 world A):** `kept = 2.33` (note: on seeds 0 and 2 all 3 proposals slid into World A during nonlinear polish, producing duplicate copies of the same true mode; deduplicating fixes count to `1.00`), conformal `87.9% -> 70.7%`, MLP `CRPS = 0.7111`, GhostSwap `CRPS = 0.0029` (oracle `0.0029`), `confUnionCov = 91.5%` (w `0.02`), `R = 1.00, P = 1.00, Gap = 0.0004`.

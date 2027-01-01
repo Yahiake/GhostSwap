@@ -2,24 +2,36 @@
 
 Multimodal uncertainty over observationally equivalent hidden mechanisms when a named component is replaced.
 
-![Problem diagram](results/figures/00_problem_diagram.svg)
+![Observational equivalence under hidden component replacement](results/figures/00_problem_diagram.svg)
 
 ## Problem
 
-Two internal systems can produce identical input-output traces during training yet diverge after replacing a single named component. In that setting, pre-swap covariate density does not shift ($w(X) = 1$), while the conditional transition mechanism does ($P(Y \mid X) \neq Q(Y \mid X)$). Point predictors, standard deep ensembles, and fixed-mechanism conformal prediction break after the swap.
+Two internal systems can produce identical input-output traces during training yet diverge after replacing a single named component. In that setting, the pre-swap covariate distribution does not shift (`w(X) = 1`), while the conditional transition mechanism does:
 
-GhostSwap studies how to discover the set of physically consistent post-swap futures without being told the underlying equations, how to evaluate that uncertainty without rewarding empty dead space, and which single internal measurement best resolves the remaining ambiguity.
+$$
+P(Y \mid X) \neq Q(Y \mid X)
+$$
+
+Point predictors, standard deep ensembles, and fixed-mechanism conformal prediction fail after the swap.
+
+GhostSwap studies how to recover the set of physically consistent post-swap futures without being told the underlying equations or parameters, how to score multimodal uncertainty without rewarding empty dead space, and which single internal sensor best resolves the remaining ambiguity.
 
 ## Method
 
-Each component is modeled as a parsimonious monotonic stage (scalar time constant plus a strictly increasing 1D input map with unit small-signal gain $\phi'(0)=1$ and an identity-deviation penalty). Instead of relying on local gradient repulsion — which either explodes into fake internal cancellations on unconstrained networks or gets trapped by disconnected valleys — `Swap-and-Polish`:
+For homogeneous cascades (`05`–`07`), each component is a parsimonious monotonic stage — a scalar time constant plus a strictly increasing 1D input map with unit small-signal gain and an identity-deviation penalty:
 
-1. Fits a base modular model to noisy pre-swap data.
-2. Directly permutes the learned modules to jump across the loss barrier (only $O(n)$ proposals are needed when replacing one named stage in an $n$-stage cascade).
-3. Polishes every candidate symmetrically on pre-swap data only.
-4. Filters candidates with a held-out pre-swap error threshold and wraps each kept mode in its own split-conformal residual band (**union interval**).
+$$
+s_{t+1} = \alpha s_t + (1 - \alpha)\,\phi(v_t), \qquad \phi(0) = 0, \qquad \phi'(0) = 1
+$$
 
-No equations, true parameters, or post-swap samples are given to the learner.
+Local gradient repulsion either expands into fake internal cancellations on unconstrained networks or gets trapped by disconnected valleys. `Swap-and-Polish` avoids both:
+
+1. Fit a base modular model to noisy pre-swap data.
+2. Jump across the loss barrier with `O(n)` structural proposals: permute learned modules for homogeneous stages (`05`–`07`), or reassign linearized characteristic roots for heterogeneous stages (`08`).
+3. Polish every candidate symmetrically on pre-swap data only.
+4. Keep candidates within a held-out pre-swap error threshold and wrap each kept mode in its own split-conformal residual band (**union interval**).
+
+No true parameters or post-swap observations are provided to the learner.
 
 ## Results
 
@@ -30,21 +42,26 @@ All benchmarks use disjoint train / validation-calibration / test splits and rep
 | `01_classical_sysid.py` | 4-stage linear, known family (OE sys-ID) | 0.0490 *(0.0487)* | 85.1% *(0.246)* | — | — |
 | `05_swap_and_polish.py` | 2-stage linear (5 seeds) | 0.1234 *(0.1233)* | 90.8% *(0.07)* | 1.00 / 1.00 | 0.0030 |
 | `05_swap_and_polish.py` | 2-stage `tanh`, amp 2.0 (3 seeds) | 0.0556 *(0.0056)* | 70.5% *(0.10)* | 1.00 / 0.83 | 0.0332 |
-| `05_swap_and_polish.py` | 2-stage $v/\sqrt{1+v^2}$, amp 2.0 (3 seeds) | 0.0600 *(0.0057)* | 71.6% *(0.10)* | 1.00 / 0.83 | 0.0349 |
+| `05_swap_and_polish.py` | 2-stage algebraic sat., amp 2.0 (3 seeds) | 0.0600 *(0.0057)* | 71.6% *(0.10)* | 1.00 / 0.83 | 0.0349 |
 | `06_multistage_and_active_sensor.py` | 4-stage linear, 4 swaps of 24 | 0.0366 *(0.0360)* | 76.6% *(0.052)* | 1.00 / 1.00 | 0.0117 |
 | `07_two_inertia_physics.py` | RK4 motor + load ODE (3 seeds) | 0.1032 *(0.1023)* | 81.3% *(0.06)* | 1.00 / 1.00 | 0.0122 |
+| `08_robot_pendulum_swap.py` | Servo-pendulum, gentle ~10 deg (3 worlds) | 0.0887 *(0.0885)* | 84.9% *(0.05)* | 1.00 / 1.00 | 0.0052 |
+| `08_robot_pendulum_swap.py` | Servo-pendulum, vigorous ~93 deg (1 world) | 0.0029 *(0.0029)* | 91.5% *(0.02)* | 1.00 / 1.00 | 0.0004 |
 
-Baselines on the same benchmarks:
-- On `02_conformal_and_cfdis.py` (2-stage linear, 5 seeds), split conformal drops from 91.1% to 42.4% (1-step) and from 87.2% to 47.4% (rollout). A black-box MLP ensemble gets 6.6% coverage (`CRPS = 0.2993`).
-- Naive counterfactual disagreement (`CF-Dis`, `02`) appears to improve central 90% coverage (9.7% to 59.5%) while scoring 6.6% union coverage and 0.00 / 0.00 recall/precision. Adding noise-floor training and an augmented-Lagrangian constraint (`03`) prevents fit collapse but still trails simple wide initialization due to $\varepsilon$-optimal set bloat.
-- On `07_two_inertia_physics.py`, continuous-time time constants `(0.08, 0.55)` and `(0.55, 0.08)` are recovered accurately on all 3 seeds. Split conformal drops from 84.8% to 50.4%; a single-module baseline scores `CRPS = 0.1976` (41.4% union coverage, 0.50 recall); the MLP ensemble scores `CRPS = 0.2759`.
-- On `06_multistage_and_active_sensor.py`, adding one noisy sensor (`SD = 0.30`, 200 trials) on the output of the replaced stage (`q0`) reduces post-swap MAP RMSE to `0.0000` (100% accuracy), compared to `0.0813` (`q1`), `0.1165` (`q2`), and `0.0996` (no sensor).
+Key baselines and negative results on the same splits:
+
+- **Conformal collapse (`02`, `07`, `08`):** Split conformal drops from 91.1% to 42.4% (1-step) and from 87.2% to 47.4% (rollout) on the 2-stage linear swap, from 84.8% to 50.4% on the RK4 motor-load drive, and from 93.5% to 21.4% on the gentle servo-pendulum.
+- **Metric trap (`02`, `03`):** Naive counterfactual disagreement (`CF-Dis`) appears to raise central 90% coverage from 9.7% to 59.5%, yet scores 6.6% union coverage and 0.00 / 0.00 recall/precision. Adding noise-floor training and an augmented-Lagrangian constraint (`03`) prevents fit collapse but still trails wide random initialization due to epsilon-set bloat.
+- **Nonlinear pendulum (`08`):** Black-box MLP ensembles score `CRPS = 0.4552` (gentle) and `0.7111` (vigorous), vs. `0.0887` and `0.0029` for GhostSwap. On two of three vigorous seeds, all three root-reassignment proposals converged to the same true World A trajectory (duplicate copies, zero false modes).
+- **Active single-sensor placement (`06`):** One noisy sensor (`SD = 0.30`, 200 trials) placed on the output of the replaced stage (`q0`) reduces post-swap MAP RMSE to `0.0000` (100% accuracy), compared to `0.0813` (`q1`), `0.1165` (`q2`), and `0.0996` (no sensor).
 
 ![Swap-and-Polish post-swap trajectories](results/figures/06_swap_polish_trajectories.svg)
 
+![Nonlinear servo-pendulum gentle vs vigorous regimes](results/figures/10_robot_pendulum_swap.svg)
+
 ![Active single-sensor placement on a 4-stage cascade](results/figures/08_active_sensor_voi.svg)
 
-Additional figures (`01` through `09`) live in `results/figures/`, with detailed notes and negative results in [`docs/experiments.md`](docs/experiments.md).
+Additional figures (`01` through `09`) live in `results/figures/`, with full logs and negative results in [`docs/experiments.md`](docs/experiments.md).
 
 ## Quick start
 
@@ -55,14 +72,15 @@ python -m unittest discover -s tests -p "test_*.py" -v
 python experiments/05_swap_and_polish.py
 python experiments/06_multistage_and_active_sensor.py
 python experiments/07_two_inertia_physics.py
+python experiments/08_robot_pendulum_swap.py
 ```
 
-The scripts write JSON outputs to `results/` and dependency-free SVG charts to `results/figures/`. For interactive plots in `notebooks/walkthrough.ipynb` on NumPy 2.x, install `matplotlib>=3.9`, `scipy>=1.14`, `jupyter`, and `ipykernel`.
+Scripts write JSON outputs to `results/` and dependency-free SVG charts to `results/figures/`. For live plotting in `notebooks/walkthrough.ipynb` on NumPy 2.x, install `matplotlib>=3.9`, `scipy>=1.14`, `jupyter`, and `ipykernel`.
 
 ## Repository layout
 
-- `src/ghostswap/` — cascades, sys-ID, modular baselines, Lagrangian solver, parsimonious stages, metrics.
-- `experiments/` — numbered scripts `01` through `07` reproducing the full sequence from classical sys-ID to RK4 physics.
+- `src/ghostswap/` — cascades, sys-ID, baselines, Lagrangian solver, parsimonious stages, metrics.
+- `experiments/` — numbered scripts `01` through `08` from classical sys-ID to nonlinear servo-pendulum.
 - `tests/` — 16 unit tests covering equivalence checks, metrics, filters, Lagrangian bounds, and `Swap-and-Polish`.
 - `results/` — JSON logs and SVG figures.
 - `notebooks/walkthrough.ipynb` — interactive walkthrough.
@@ -70,15 +88,15 @@ The scripts write JSON outputs to `results/` and dependency-free SVG charts to `
 
 ## Prior work
 
-All ten closest papers in `docs/literature.md` were read directly in full PDF (including `2605.30542`, `2609.33030`, `2610.35877`, `2610.40637`, `2606.16489`, `2610.01842`, `2607.12474`, `2202.03418`, `2202.04414`, and `1908.01755`). None addresses calibrated multimodal prediction under hidden component replacement where pre-swap density ratio is unchanged and dynamics shift. See [`docs/literature.md`](docs/literature.md) for the full matrix and exact quotes.
+All ten closest papers in [`docs/literature.md`](docs/literature.md) were read in full PDF (`2605.30542`, `2609.33030`, `2610.35877`, `2610.40637`, `2606.16489`, `2610.01842`, `2607.12474`, `2202.03418`, `2202.04414`, and `1908.01755`). None addresses calibrated multimodal prediction under hidden component replacement where pre-swap covariate density is unchanged and conditional dynamics shift.
 
 ## Limitations
 
-- The monotonic-parsimonious stage prior is a Hammerstein-like inductive bias. It avoids hand-coded equations (linear, `tanh`, and unseen algebraic saturation all work), but it is stronger than an unconstrained monolithic RNN or Transformer.
-- `Swap-and-Polish` assumes candidate modules share compatible interfaces so permutations are valid proposals. Extending it to heterogeneous modules or unknown graph topologies remains open.
-- On identifiable nonlinear benchmarks (`tanh` and $v/\sqrt{1+v^2}$), one of three seeds kept a suboptimal second mode (`P = 0.83`), and conformalized union coverage sits around 71% rather than 90% under distribution shift.
-- All systems tested so far are low-dimensional synthetic or ODE benchmarks; high-dimensional visual and multi-body robotics tasks have not been evaluated yet.
-- No novelty claim is made beyond the documented scope of the current experiments and literature audit.
+- `05`–`07` use a Hammerstein-like monotonic-parsimonious stage prior (handles linear, `tanh`, and unseen algebraic saturation without hand-coded formulas, but stronger than an unconstrained RNN/Transformer).
+- `08` assumes the coupled 1st-order actuator + damped rigid-body pendulum family (unknown parameters and unknown world), and currently reports duplicate kept copies when multiple proposals collapse into the same basin.
+- On identifiable nonlinear cascades (`05`), one of three seeds kept a suboptimal second mode (`P = 0.83`), and conformalized union coverage sits around 71% rather than 90% under model mismatch.
+- All experiments are low-dimensional ODE or synthetic benchmarks; visual and multi-body robotics tasks remain future work.
+- No novelty claim is made beyond the documented scope of these experiments and the literature audit.
 
 ## License
 
